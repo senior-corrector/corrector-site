@@ -3,42 +3,167 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corrector — die correction journal for aluminium extrusion</title>
-<meta name="description" content="Corrector helps aluminium extrusion plants log dies, trials and corrections, and suggests the next correction.">
+<title>Corrector — die correction log and advisor for aluminium extrusion</title>
+<meta name="description" content="Corrector: die passports, trial log, flow-balance calculations and an AI correction advisor for aluminium extrusion plants. RU · RO · EN.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e12'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ff6a13' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ff6a13'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0e12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d232a;background:#f6f7f9;line-height:1.6}
-main{max-width:760px;margin:0 auto;padding:56px 24px}
-h1{font-size:2.2rem;margin:0 0 8px}
-.lead{font-size:1.15rem;color:#4a5563;margin:0 0 32px}
-.card{background:#fff;border:1px solid #e3e6ea;border-radius:12px;padding:24px;margin-bottom:16px}
-h2{font-size:1.15rem;margin:0 0 8px}
-footer{max-width:760px;margin:0 auto;padding:24px;color:#6b7280;font-size:.9rem;border-top:1px solid #e3e6ea}
-a{color:#1f5fbf}
+:root{--ink:#14171c;--mut:#5d6470;--line:#d3d7dd;--bg:#eef0f3;--card:#fff;--steel:#0b0e12;--steel2:#1d2633;--hot:#ff6a13;--ok:#1f7a4d}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:inherit}
+.w{max-width:1080px;margin:0 auto;padding:0 max(4vw,18px)}
+.top{background:var(--steel);color:#eef1f5}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;text-decoration:none}
+.logo{width:40px;height:40px;border-radius:11px;background:#0b0e12;display:grid;place-items:center;box-shadow:0 0 18px rgba(255,106,19,.5);border:1px solid #2a313b}
+.logo i{width:24px;height:24px;border-radius:50%;border:5px solid var(--hot);box-shadow:inset 0 0 0 4px #0b0e12,inset 0 0 0 9px var(--hot)}
+.navr{display:flex;gap:10px;align-items:center}
+.lang{display:flex;border:1px solid #3a4452;border-radius:10px;overflow:hidden}
+.lang button{font:inherit;font-size:14px;font-weight:600;min-height:40px;border:0;background:transparent;color:#cfd6df;padding:0 12px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#eef1f5;color:#14171c}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid transparent}
+.btn.hot{background:var(--hot);color:#1a0d04}
+.btn.ghost{border-color:#3a4452;color:#eef1f5}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:56px 0 72px}
+.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.02;margin:0 0 18px;font-weight:900;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--hot)}
+.hero p{font-size:19px;color:#b8c0cb;margin:0 0 28px;max-width:36ch}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.shot{background:#141920;border:1px solid #2a313b;border-radius:18px;padding:18px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.shot .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--hot);border:1.5px solid var(--hot);border-radius:99px;padding:2px 10px;margin-bottom:8px}
+.shot h4{margin:0 0 12px;font-size:20px}
+.bars div{display:grid;grid-template-columns:110px 1fr 54px;gap:10px;align-items:center;font-size:14px;color:#c9d0d9;margin:8px 0}
+.bars i{display:block;height:10px;border-radius:5px;background:#3b82c4}.bars i.f{background:var(--hot)}
+.adv{margin-top:14px;border-left:4px solid var(--hot);padding:6px 0 6px 12px;font-size:15px;color:#eef1f5}
+.adv b{font-size:18px}
+section{padding:72px 0}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:0 0 12px;font-weight:800;letter-spacing:-.01em}
+.lead{color:var(--mut);font-size:19px;margin:0 0 36px;max-width:60ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card .n{width:38px;height:38px;border-radius:10px;background:#fff1e8;color:var(--hot);display:grid;place-items:center;font-weight:900;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p{margin:0;color:var(--mut);font-size:16px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.step{border-top:4px solid var(--hot);padding-top:14px}
+.step b{display:block;font-size:18px;margin-bottom:4px}
+.step p{margin:0;color:var(--mut);font-size:16px}
+.dark{background:var(--steel2);color:#eef1f5}
+.dark .lead{color:#b8c0cb}
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.trust div{border:1px solid #33404f;border-radius:14px;padding:18px}
+.trust b{display:block;margin-bottom:4px}
+.trust p{margin:0;color:#b8c0cb;font-size:15px}
+.cta{text-align:center}
+.cta .lead{margin:0 auto 28px}
+footer{padding:28px 0;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+footer .w{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.cards,.trust{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}.bars div{grid-template-columns:90px 1fr 48px}}
 </style>
 </head>
 <body>
-<main>
-<h1>Corrector</h1>
-<p class="lead">A die correction journal for aluminium extrusion plants.</p>
-<div class="card">
-<h2>What it does</h2>
-<p>Corrector keeps a record of every extrusion die, its trials and the corrections made to it, and uses the profile geometry and trial results to suggest the next correction.</p>
+<div class="top">
+  <div class="w nav">
+    <a class="brand" href="/"><span class="logo"><i></i></span>Corrector</a>
+    <div class="navr">
+      <div class="lang" role="group" aria-label="Language"><button data-l="ru">RU</button><button data-l="ro">RO</button><button data-l="en">EN</button></div>
+      <a class="btn hot" href="/app/" data-t="open">Open Corrector</a>
+    </div>
+  </div>
+  <div class="w hero">
+    <div>
+      <h1 data-t="h1">Every die correction, <em>remembered</em>.</h1>
+      <p data-t="sub">A die log and correction advisor for aluminium extrusion plants. Record trials, see the flow balance, and get the next correction — backed by your own plant's history.</p>
+      <div class="ctas"><a class="btn hot" href="/app/" data-t="start">Sign in with Google</a><a class="btn ghost" href="#how" data-t="how">How it works</a></div>
+    </div>
+    <div class="shot" aria-hidden="true">
+      <span class="tag" data-t="demoTag">In correction</span>
+      <h4 data-t="demoDie">Die no. A-101 · flow balance</h4>
+      <div class="bars">
+        <div><span data-t="s1">Left flange</span><i style="width:38%"></i><span>−14%</span></div>
+        <div><span data-t="s2">Right flange</span><i class="f" style="width:38%"></i><span>+14%</span></div>
+        <div><span data-t="s3">Web</span><i style="width:8%"></i><span>−2%</span></div>
+      </div>
+      <div class="adv"><span data-t="demoAdv">Slow the right flange: lengthen the bearing by</span> <b>+0.4…0.7 mm</b></div>
+    </div>
+  </div>
 </div>
-<div class="card">
-<h2>Private by design</h2>
-<p>Each plant works in its own space. One plant's dies and trial data are never visible to another plant.</p>
-</div>
-<div class="card">
-<h2>Sign in</h2>
-<p>Users sign in with their Google account. Corrector only receives the user's name and email address, which are used to identify the user and their plant.</p>
-</div>
-<div class="card">
-<h2>Contact</h2>
-<p><a href="mailto:senior.corrector@gmail.com">senior.corrector@gmail.com</a></p>
-</div>
-</main>
-<footer>
-<a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · © 2026 Corrector
-</footer>
+
+<section id="what"><div class="w">
+  <h2 data-t="whatH">Built for the die corrector at the press</h2>
+  <p class="lead" data-t="whatL">Not another spreadsheet. Corrector speaks the language of bearings, ports, pockets and strands — and keeps the knowledge in the plant when people change shifts.</p>
+  <div class="cards">
+    <div class="card"><div class="n">1</div><h3 data-t="c1h">Die passport</h3><p data-t="c1p">Press, alloy, container, profile area, cavities, cooling, stretch — and the full trial history with photos and videos.</p></div>
+    <div class="card"><div class="n">2</div><h3 data-t="c2h">Flow-balance calculations</h3><p data-t="c2p">Enter wall thickness and bearing length per section and see which part runs ahead, the recommended bearing, port and pocket effects, and strand-length differences.</p></div>
+    <div class="card"><div class="n">3</div><h3 data-t="c3h">AI correction advisor</h3><p data-t="c3p">Describe the defect in your own words, add a photo, and get one concrete correction: where, how much, why, and what to check if it doesn't help.</p></div>
+    <div class="card"><div class="n">4</div><h3 data-t="c4h">Learns from your plant</h3><p data-t="c4p">Every trial adds to the plant's memory: what helped for each defect, how often, and by how many millimetres.</p></div>
+    <div class="card"><div class="n">5</div><h3 data-t="c5h">The whole team</h3><p data-t="c5p">Invite colleagues by Google email. Everyone sees the same dies and trials on phone, tablet or PC, live.</p></div>
+    <div class="card"><div class="n">6</div><h3 data-t="c6h">Russian, Romanian, English</h3><p data-t="c6p">Switch language in one tap — the advisor answers in the language you choose.</p></div>
+  </div>
+</div></section>
+
+<section id="how" class="dark"><div class="w">
+  <h2 data-t="howH">How it works</h2>
+  <p class="lead" data-t="howL">Ready in two minutes. Nothing to install.</p>
+  <div class="steps">
+    <div class="step"><b data-t="st1h">Sign in with Google</b><p data-t="st1p">No new passwords.</p></div>
+    <div class="step"><b data-t="st2h">Create your plant</b><p data-t="st2p">You become the admin and invite your team.</p></div>
+    <div class="step"><b data-t="st3h">Add dies and trials</b><p data-t="st3p">Defect, cause, correction, result, photos.</p></div>
+    <div class="step"><b data-t="st4h">Get the next correction</b><p data-t="st4p">From the calculations, your history and the AI advisor.</p></div>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <h2 data-t="trH">Your data stays your plant's</h2>
+  <div class="trust" style="margin-top:24px">
+    <div style="border-color:var(--line)"><b data-t="t1h">Separate per plant</b><p style="color:var(--mut)" data-t="t1p">Database rules make sure one plant can never see another plant's dies or trials.</p></div>
+    <div style="border-color:var(--line)"><b data-t="t2h">Stored in the EU</b><p style="color:var(--mut)" data-t="t2p">Frankfurt, Germany. GDPR rights to access, export and delete.</p></div>
+    <div style="border-color:var(--line)"><b data-t="t3h">No ads, no selling</b><p style="color:var(--mut)" data-t="t3p">Your production data is used only to serve your plant.</p></div>
+  </div>
+</div></section>
+
+<section class="cta"><div class="w">
+  <h2 data-t="ctaH">Try Corrector on your next die</h2>
+  <p class="lead" data-t="ctaL">Sign in, create your plant, and log the first trial today. Questions or a demo for your plant: senior.corrector@gmail.com</p>
+  <a class="btn hot" href="/app/" data-t="start">Sign in with Google</a>
+</div></section>
+
+<footer><div class="w"><span>© 2026 Corrector</span><span><a href="/privacy" data-t="priv">Privacy Policy</a> · <a href="/terms" data-t="terms">Terms of Service</a> · <a href="mailto:senior.corrector@gmail.com">senior.corrector@gmail.com</a></span></div></footer>
+
+<script>
+const T={
+ru:{open:"Открыть Corrector",h1:"Каждая коррекция матрицы — <em>в памяти</em>.",sub:"Журнал матриц и советник по коррекции для заводов алюминиевого прессования. Записывайте пробы, смотрите баланс потока и получайте следующую правку — на основе опыта вашего же завода.",start:"Войти через Google",how:"Как это работает",demoTag:"В корректировке",demoDie:"Матрица № A-101 · баланс потока",s1:"Левая полка",s2:"Правая полка",s3:"Стенка",demoAdv:"Замедлить правую полку: удлинить поясок на",
+whatH:"Сделано для корректировщика у пресса",whatL:"Не очередная таблица. Corrector говорит на языке поясков, окон, карманов и ручьёв — и сохраняет опыт на заводе, когда меняются смены и люди.",
+c1h:"Паспорт матрицы",c1p:"Пресс, сплав, контейнер, площадь профиля, ручьи, охлаждение, растяжка — и вся история проб с фото и видео.",
+c2h:"Расчёт баланса потока",c2p:"Введите толщину стенки и длину пояска по участкам — и увидите, какой участок опережает, рекомендуемый поясок, влияние окон и карманов, разницу по ручьям.",
+c3h:"ИИ-советник по коррекции",c3p:"Опишите дефект своими словами, приложите фото — и получите одно конкретное решение: где, на сколько, почему и что проверить, если не поможет.",
+c4h:"Учится на вашем заводе",c4p:"Каждая проба пополняет память завода: что помогало при каждом дефекте, как часто и на сколько миллиметров.",
+c5h:"Вся команда",c5p:"Приглашайте коллег по почте Google. Все видят одни и те же матрицы и пробы — на телефоне, планшете или ПК, сразу.",
+c6h:"Русский, румынский, английский",c6p:"Язык переключается одним касанием — советник отвечает на выбранном языке.",
+howH:"Как это работает",howL:"Готово за две минуты. Ничего не нужно устанавливать.",st1h:"Войдите через Google",st1p:"Без новых паролей.",st2h:"Создайте свой завод",st2p:"Вы станете администратором и пригласите команду.",st3h:"Добавляйте матрицы и пробы",st3p:"Дефект, причина, исправление, результат, фото.",st4h:"Получайте следующую правку",st4p:"Из расчётов, вашей истории и ИИ-советника.",
+trH:"Данные вашего завода остаются вашими",t1h:"Отдельно для каждого завода",t1p:"Правила базы данных гарантируют: один завод никогда не увидит матрицы и пробы другого.",t2h:"Хранение в ЕС",t2p:"Франкфурт, Германия. Права GDPR на доступ, выгрузку и удаление.",t3h:"Без рекламы и продажи данных",t3p:"Производственные данные используются только для работы вашего завода.",
+ctaH:"Попробуйте Corrector на следующей матрице",ctaL:"Войдите, создайте свой завод и запишите первую пробу уже сегодня. Вопросы или показ для вашего завода: senior.corrector@gmail.com",priv:"Политика конфиденциальности",terms:"Условия использования"},
+ro:{open:"Deschide Corrector",h1:"Fiecare corecție de matriță, <em>memorată</em>.",sub:"Jurnal de matrițe și consilier de corecție pentru fabricile de extrudare a aluminiului. Înregistrați probele, vedeți echilibrul curgerii și primiți următoarea corecție — pe baza experienței propriei fabrici.",start:"Conectare cu Google",how:"Cum funcționează",demoTag:"În corecție",demoDie:"Matrița nr. A-101 · echilibrul curgerii",s1:"Aripa stângă",s2:"Aripa dreaptă",s3:"Perete",demoAdv:"Încetiniți aripa dreaptă: lungiți portanța cu",
+whatH:"Făcut pentru corectorul de la presă",whatL:"Nu încă un tabel. Corrector vorbește limbajul portanțelor, ferestrelor, buzunarelor și cavităților — și păstrează experiența în fabrică atunci când se schimbă turele și oamenii.",
+c1h:"Fișa matriței",c1p:"Presă, aliaj, container, aria profilului, cavități, răcire, întindere — și tot istoricul probelor cu foto și video.",
+c2h:"Calculul echilibrului curgerii",c2p:"Introduceți grosimea peretelui și lungimea portanței pe zone și vedeți ce zonă avansează, portanța recomandată, efectul ferestrelor și buzunarelor, diferența între cavități.",
+c3h:"Consilier AI pentru corecție",c3p:"Descrieți defectul cu cuvintele dvs., adăugați o fotografie și primiți o singură soluție concretă: unde, cât, de ce și ce să verificați dacă nu ajută.",
+c4h:"Învață din fabrica dvs.",c4p:"Fiecare probă completează memoria fabricii: ce a ajutat la fiecare defect, cât de des și cu câți milimetri.",
+c5h:"Toată echipa",c5p:"Invitați colegii după adresa Google. Toți văd aceleași matrițe și probe — pe telefon, tabletă sau PC, imediat.",
+c6h:"Rusă, română, engleză",c6p:"Limba se schimbă cu o atingere — consilierul răspunde în limba aleasă.",
+howH:"Cum funcționează",howL:"Gata în două minute. Nimic de instalat.",st1h:"Conectați-vă cu Google",st1p:"Fără parole noi.",st2h:"Creați fabrica dvs.",st2p:"Deveniți administrator și invitați echipa.",st3h:"Adăugați matrițe și probe",st3p:"Defect, cauză, corecție, rezultat, foto.",st4h:"Primiți următoarea corecție",st4p:"Din calcule, istoricul dvs. și consilierul AI.",
+trH:"Datele fabricii dvs. rămân ale dvs.",t1h:"Separat pentru fiecare fabrică",t1p:"Regulile bazei de date garantează că o fabrică nu poate vedea niciodată matrițele și probele alteia.",t2h:"Stocare în UE",t2p:"Frankfurt, Germania. Drepturi GDPR de acces, export și ștergere.",t3h:"Fără reclame, fără vânzare de date",t3p:"Datele de producție sunt folosite doar pentru fabrica dvs.",
+ctaH:"Încercați Corrector pe următoarea matriță",ctaL:"Conectați-vă, creați fabrica și înregistrați prima probă chiar azi. Întrebări sau o prezentare pentru fabrica dvs.: senior.corrector@gmail.com",priv:"Politica de confidențialitate",terms:"Termeni de utilizare"},
+en:null};
+const EN={};document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;if(!(k in EN))EN[k]=e.innerHTML});T.en=EN;
+function set(l,save){document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>{const v=T[l][e.dataset.t];if(v!=null)e.innerHTML=v});document.querySelectorAll('.lang [data-l]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));if(save){try{localStorage.setItem('dieLang',l)}catch(e){}}}
+function auto(){try{const s=localStorage.getItem('dieLang');if(s&&T[s])return s}catch(e){}for(const x of (navigator.languages||[navigator.language||''])){const c=String(x).slice(0,2).toLowerCase();if(c==='ru'||c==='uk'||c==='be')return'ru';if(c==='ro'||c==='mo')return'ro';if(c==='en')return'en'}return'en'}
+document.querySelector('.lang').onclick=e=>{const b=e.target.closest('[data-l]');if(b)set(b.dataset.l,true)};
+set(auto(),false);
+</script>
 </body>
 </html>
