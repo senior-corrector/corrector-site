@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrector</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e12'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23ff6a13' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ff6a13'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0b0e12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ebee,#121417);--card:light-dark(#fff,#1c1f24);--ink:light-dark(#14171c,#e8eaed);--mut:light-dark(#5d6470,#9aa1ab);--line:light-dark(#d3d7dd,#2c3038);--steel:light-dark(#1d2633,#0b0e12);--hot:#ff6a13;--ok:light-dark(#1f7a4d,#4cc48a);--warn:light-dark(#a55b00,#ffb454);--bad:light-dark(#b3261e,#ff7a70)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.pri{background:var(--hot);border-color:var(--hot);color:#1a0d04}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--steel);color:#eef1f5;padding:22px 0 26px}
+header .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+h1{display:flex;align-items:center;gap:12px}
+h1 .logo{width:52px;height:52px;border-radius:14px;flex:none;background:#0b0e12;display:grid;place-items:center;box-shadow:0 0 22px rgba(255,106,19,.45)}
+h1 .logo i{width:30px;height:30px;border-radius:50%;border:6px solid var(--hot);box-shadow:inset 0 0 0 6px #0b0e12,inset 0 0 0 12px var(--hot)}
+.sub{color:#aeb6c2;margin:4px 0 0;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
+.stats div{background:var(--card);padding:12px 14px}.stats b{display:block;font-size:26px;line-height:1.1}.stats span{color:var(--mut);font-size:13px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar input{flex:1 1 220px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;font-weight:500;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--mut);margin:6px 0 14px}
+.lang{display:flex;border:1px solid #3a4452;border-radius:10px;overflow:hidden}
+.lang button{min-height:40px;border:0;border-radius:0;background:transparent;color:#cfd6df;padding:0 12px;font-size:14px}
+.lang button[aria-pressed=true]{background:#eef1f5;color:#14171c}
+.plantBtn{background:transparent;color:#eef1f5;border-color:#3a4452;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gate{max-width:520px;margin:48px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;border-top:6px solid var(--hot)}
+.gate h2{margin:0 0 8px;font-size:26px}
+.gate p{color:var(--mut)}
+.gbtn{display:flex;align-items:center;gap:10px;justify-content:center;width:100%;min-height:52px;font-size:17px;background:#fff;color:#1f1f1f;border:1px solid #dadce0}
+.gbtn svg{width:20px;height:20px}
+.gate input{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;margin:6px 0 12px}
+.gate .links{font-size:13px;margin-top:18px;color:var(--mut)}.gate .links a{color:var(--mut)}
+.mrow{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}
+.mrow span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis}
+.mrow span{font-size:15px}.mrow .del{min-height:36px}
+</style>
+<header><div class="wrap">
+  <div><h1><span class="logo"><i></i></span>Corrector</h1><p class="sub">Паспорт каждой матрицы: пробы, дефекты, что исправляли и что помогло</p></div>
+  <div class="row"><div class="lang" role="group" aria-label="Language"><button data-lang="ru" aria-pressed="false">RU</button><button data-lang="ro" aria-pressed="false">RO</button><button data-lang="en" aria-pressed="false">EN</button></div><button class="plantBtn" id="plantBtn" hidden></button><button class="pri" id="addDie" hidden>+ Матрица</button></div>
+</div></header>
+
+<div class="wrap" id="gate"><div class="gate"><p>Загрузка…</p></div></div>
+<main class="wrap" id="main" hidden>
+  <div class="stats" id="stats"></div>
+  <div id="listView">
+    <div class="bar"><input id="q" type="search" placeholder="Поиск: номер, профиль, клиент, пресс"></div>
+    <div class="chips" id="chips"></div>
+    <div id="list"></div>
+    <p class="note" id="conn">Подключаюсь к базе…</p>
+  </div>
+  <div id="dieView" hidden></div>
+</main>
+
+<style>
+.die{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;width:100%;text-align:left;font-weight:400;min-height:0}
+.disc{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--bg) 0 22%,transparent 23%),conic-gradient(from 30deg,#8f99a6,#d9dee4,#7d8794,#c5ccd4,#8f99a6);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25)}
+.die b{font-size:18px}.die .m{color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap;border:1.5px solid currentColor}
+.st.test{color:var(--warn)}.st.corr{color:var(--hot)}.st.ok{color:var(--ok)}.st.scrap{color:var(--bad)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mut)}
+</style>
+
+<style>
+.back{margin:16px 0 10px}
+.pass{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;border-top:6px solid var(--hot)}
+.pass h2{font-size:clamp(24px,4vw,32px);margin:0 0 4px;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:14px 0}
+.grid span{display:block;color:var(--mut);font-size:13px}.grid b{font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+h3{font-size:20px;margin:26px 0 10px}
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--line);margin-left:8px}
+.tl li{position:relative;padding:0 0 18px 20px}
+.tl li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--card);border:3px solid var(--mut)}
+.tl li.r-ok::before{border-color:var(--ok)}.tl li.r-part::before{border-color:var(--warn)}.tl li.r-no::before{border-color:var(--bad)}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tc .h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.tc .d{color:var(--mut);font-size:14px;font-weight:400;white-space:nowrap}
+.tc p{margin:6px 0 0}.tc em{font-style:normal;color:var(--mut)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin-top:10px}
+.th{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;min-height:0;aspect-ratio:1;background:var(--bg)}
+.th img{display:block;width:100%;height:100%;object-fit:cover}
+.lb{align-items:center;cursor:zoom-out}.lb img{max-width:100%;max-height:94vh;border-radius:8px}
+.add{font-weight:500}
+.tc video{display:block;max-width:100%;max-height:420px;border-radius:8px;margin-top:10px;background:#000}
+.hint{background:light-dark(#fff3ea,#2a1a10);border:1px solid var(--hot);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px}
+.hint ol{margin:6px 0 0;padding-left:20px}
+.del{color:var(--bad);border-color:transparent;background:none;font-weight:500}
+.tblw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:normal}
+.tbl th{font-size:13px;color:var(--mut);font-weight:500}
+.fl{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.fl i{display:block;height:8px;border-radius:4px;background:var(--mut)}
+.fl i.f{background:var(--hot)}.fl i.s{background:#3b82c4}
+.sec{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px;margin-bottom:6px}
+.dlg .sec input{min-height:40px;padding:6px 8px}
+.sec.hd{font-size:12px;color:var(--mut)}
+.adv{border-left:4px solid var(--hot);padding:4px 0 4px 12px;margin:10px 0}
+.adv b.big{font-size:20px;white-space:nowrap}
+.dots{letter-spacing:2px;color:var(--hot)}
+.mi{display:block;width:100%;text-align:left;margin-bottom:8px;padding:12px 14px;min-height:60px}
+.mi b{display:block}.mi span{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+@media(max-width:600px){.tbl{font-size:13px}.tbl th,.tbl td{padding:6px}}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,10,14,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:10px}
+@media(min-width:700px){.ov{align-items:center}}
+.dlg{background:var(--card);border-radius:18px;padding:18px;width:min(560px,100%);max-height:92vh;overflow:auto}
+.dlg h2{margin:0 0 12px;font-size:22px}
+.dlg label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.dlg input,.dlg select,.dlg textarea{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font-size:16px}
+.dlg .row input{width:auto;flex:1 1 200px}
+.dlg textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.err{color:var(--bad);font-size:14px;margin-top:8px}
+</style>
+<div id="modal"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=s=>{if(!s)return'';const[y,m,d]=String(s).split('-');return d&&m?d+'.'+m+'.'+y:s};
+const STATUS={test:'На пробе',corr:'В корректировке',ok:'В работе, годная',scrap:'Списана'};
+const DEFECTS=['Волна','Перекос / скручивание','Изгиб (серповидность)','Разнотолщинность','Недопрессовка','Размер вне допуска','Задиры / риски','Пузыри / расслоение','Шов сварки','Поломка / трещина','Другое'];
+const ACTIONS=['Подточка пояска (ускорить поток)','Торможение пояска (замедлить поток)','Корректировка входа / карманов','Полировка пояска','Правка / подгибка языка','Азотирование','Замена подкладки','Изменение режима пресса','Другое'];
+const RES={ok:'Помогло',part:'Частично',no:'Не помогло'};
+const COOL=['Воздух','Туман (вода + воздух)','Вода (спрей)','Водяная волна','Без охлаждения'];
+let dies=[],trials=[],filter='all',openId=null;
+
+/* Supabase */
+const SB_URL='https://xfyuzlnuuingukvfssix.supabase.co',SB_KEY='sb_publishable_VYvLYF56Ss4TZcud5BAn2g_UgFIYpEp';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
+let user=null,plant=null,plantName='',role='member',memberships=[];
+
+function stats(){
+  const m30=new Date();m30.setDate(m30.getDate()-30);const lim=m30.toISOString().slice(0,10);
+  const recent=trials.filter(t=>(t.date||'')>=lim);
+  const done=trials.filter(t=>t.result);const good=done.filter(t=>t.result==='ok').length;
+  const cells=[[dies.length,'матриц в журнале'],[dies.filter(d=>d.status==='corr'||d.status==='test').length,'на пробе или в корректировке'],[recent.length,'проб за 30 дней'],[done.length?Math.round(good/done.length*100)+'%':'—','исправлений помогли']];
+  $('#stats').innerHTML=cells.map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+}
+function chips(){
+  const opts=[['all','Все'],...Object.entries(STATUS)];
+  $('#chips').innerHTML=opts.map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${v} · ${k==='all'?dies.length:dies.filter(d=>d.status===k).length}</button>`).join('');
+}
+function list(){
+  const q=$('#q').value.trim().toLowerCase();
+  const rows=dies.filter(d=>(filter==='all'||d.status===filter)&&(!q||[d.num,d.profile,d.client,d.press,d.alloy].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.updated||'').localeCompare(a.updated||''));
+  if(!dies.length){$('#list').innerHTML=`<div class="empty"><b>Журнал пуст.</b><br>Добавьте первую матрицу кнопкой «+ Матрица» вверху.</div>`;return}
+  if(!rows.length){$('#list').innerHTML=`<div class="empty">Ничего не найдено.</div>`;return}
+  $('#list').innerHTML=rows.map(d=>{const n=trials.filter(t=>t.dieId===d.id).length;
+    return `<button class="die" data-open="${esc(d.id)}"><span class="disc"></span><span><b>№ ${esc(d.num)}</b><div class="m">${d.profile?`<span class="raw">${esc(d.profile)}</span>`:'профиль не указан'}${d.press?' · пресс '+esc(d.press):''} · проб: ${n}</div></span><span class="st ${esc(d.status)}">${esc(STATUS[d.status]||'')}</span></button>`}).join('');
+}
+function hintFor(defect,exceptDie){
+  const pool=trials.filter(t=>t.defect===defect&&t.action);
+  if(!pool.length)return'';
+  const by={};pool.forEach(t=>{const k=t.action;by[k]=by[k]||{ok:0,all:0};by[k].all++;if(t.result==='ok')by[k].ok++});
+  const top=Object.entries(by).sort((a,b)=>b[1].ok-a[1].ok||b[1].all-a[1].all).slice(0,3);
+  return `<div class="hint"><b>Что раньше помогало при дефекте «${esc(defect)}»</b> (по всем матрицам журнала):<ol>${top.map(([a,v])=>`<li>${esc(a)} — помогло ${v.ok} из ${v.all}</li>`).join('')}</ol></div>`;
+}
+/* media: "sb:<path>" lives in the private bucket and is shown through short-lived signed links */
+const signed=new Map(),signing=new Set();
+const okUrl=u=>typeof u==='string'&&(u.startsWith('data:image/')||u.startsWith('sb:')||u.startsWith('https://'));
+const media=t=>({ph:[...new Set([t.photo,...(t.photos||[])].filter(okUrl))],vi:[...new Set([t.video,...(t.videos||[])].filter(u=>typeof u==='string'&&u.startsWith('sb:')))]});
+const srcOf=u=>u.startsWith('sb:')?(signed.get(u.slice(3))||''):u;
+async function signMissing(paths){
+  const need=paths.filter(p=>!signed.has(p)&&!signing.has(p));if(!need.length)return;
+  need.forEach(p=>signing.add(p));
+  try{const{data}=await sb.storage.from('media').createSignedUrls(need,6*3600);(data||[]).forEach(x=>{if(x.signedUrl&&x.path)signed.set(x.path,x.signedUrl)})}catch(e){}
+  if(openId)dieView();
+}
+function gallery(t){const{ph,vi}=media(t);
+  const miss=[...ph,...vi].filter(u=>u.startsWith('sb:')&&!signed.has(u.slice(3))).map(u=>u.slice(3));if(miss.length)signMissing(miss);
+  return (ph.length?`<div class="gal">${ph.map(u=>`<button type="button" class="th" data-zoom="${esc(u)}" aria-label="Открыть фото">${srcOf(u)?`<img src="${esc(srcOf(u))}" alt="Фото пробы" loading="lazy">`:''}</button>`).join('')}</div>`:'')+vi.map(v=>srcOf(v)?`<video src="${esc(srcOf(v))}" controls playsinline preload="metadata"></video>`:'').join('')}
+function dieView(){
+  const d=dies.find(x=>x.id===openId);
+  if(!d){openId=null;show();return}
+  const ts=trials.filter(t=>t.dieId===d.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
+  const last=ts.find(t=>t.result!=='ok'&&t.defect);
+  $('#dieView').innerHTML=`<button class="back" id="back">← Все матрицы</button>
+  <div class="pass"><h2>Матрица № ${esc(d.num)}</h2><div class="m raw" style="color:var(--mut)">${esc(d.profile||'')}</div>
+  <div class="grid">${[['Пресс',d.press],['Сплав',d.alloy],['Клиент / заказ',d.client],['Ручьёв',d.openings],['Добавлена',fmt(d.created)],['Контейнер Ø',d.container?d.container+' мм':''],['Площадь профиля',d.area?d.area+' мм²':''],['Плунжер',d.ram?d.ram+' мм/с':''],['T заготовки',d.billet?d.billet+' °C':''],['Охлаждение',d.cool],['Макс. растяжка',d.stretchMax?d.stretchMax+' %':''],...proc(d)].map(([k,v])=>`<div><span>${k}</span><b>${esc(v||'—')}</b></div>`).join('')}</div>
+  ${d.notes?`<p class="raw" style="margin:0 0 12px">${esc(d.notes)}</p>`:''}
+  <div class="row"><select id="stSel" aria-label="Статус">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${d.status===k?' selected':''}>${v}</option>`).join('')}</select>
+  <button id="editDie">Изменить</button><button id="secDie">Участки</button><button id="calcBtn">Расчёты ▾</button><button id="portDie">Окна / прикамера</button><button id="addTrial">+ Проба</button><button class="pri" id="aiBtn">Советник</button></div>
+  ${last?hintFor(last.defect):''}</div>
+  <h3>Участки и баланс потока</h3>${secHTML(d)}<h3>Окна подачи и прикамера</h3>${portHTML(d)}<h3>Журнал проб · ${ts.length}</h3>
+  ${ts.length?`<ul class="tl">${ts.map((t,i)=>`<li class="r-${esc(t.result||'')}"><div class="tc"><div class="h"><span>Проба ${ts.length-i}${t.defect?' · '+esc(t.defect):(media(t).vi.length&&!t.result?' · видео':' · без дефектов')}${t.section?' · '+esc(t.section):''}</span><span class="d">${esc(fmt(t.date))}</span></div>
+  ${(t.speed||t.billetT||t.cool||t.stretch)?`<p><em>Режим:</em> ${[t.speed?esc(t.speed)+' м/мин':'',t.billetT?esc(t.billetT)+' °C':'',t.cool?esc(t.cool)+(t.coolPct?' '+esc(t.coolPct)+'%':''):'',t.stretch?'растяжка '+esc(t.stretch)+'%':''].filter(Boolean).join(' · ')}</p>`:''}${t.cause?`<p><em>Причина:</em> <span class="raw">${esc(t.cause)}</span></p>`:''}${t.action?`<p><em>Исправление:</em> ${esc(t.action)}${t.amount!=null&&t.amount!==''?' ('+(t.amount>0?'+':'')+esc(t.amount)+' мм)':''}${t.detail?' — <span class="raw">'+esc(t.detail)+'</span>':''}</p>`:''}
+  ${t.result?`<p><em>Результат:</em> <b>${esc(RES[t.result]||'')}</b></p>`:''}${t.notes?`<p class="raw">${esc(t.notes)}</p>`:''}
+  ${t.plan?`<p><em>Предложение / план:</em> <span class="raw">${esc(t.plan)}</span></p>`:''}
+  ${gallery(t)}
+  <div class="acts" style="margin-top:6px"><button class="add" data-addm="${esc(t.id)}">+ Фото / видео</button><button class="del" data-delt="${esc(t.id)}">Удалить пробу</button></div></div></li>`).join('')}</ul>`:`<div class="empty">Проб пока нет. Нажмите «+ Проба», чтобы записать первую.</div>`}
+  <div class="acts"><button class="del" id="delDie">Удалить матрицу</button></div>`;
+}
+function show(){stats();if(openId){$('#listView').hidden=true;$('#dieView').hidden=false;dieView()}else{$('#listView').hidden=false;$('#dieView').hidden=true;chips();list()}}
+
+/* storage: one row per die / trial, scoped to the plant; database rules keep plants apart */
+async function put(col,id,data){
+  const row={plant_id:plant,id,data,updated_at:new Date().toISOString()};if(col==='trials')row.die_id=data.dieId||null;
+  const{error}=await sb.from(col).upsert(row);if(error)throw error;
+  const arr=col==='dies'?dies:trials,o={...data,id},i=arr.findIndex(x=>x.id===id);if(i>=0)arr[i]=o;else arr.push(o);show();
+}
+async function del(col,id){
+  const{error}=await sb.from(col).delete().eq('plant_id',plant).eq('id',id);if(error)throw error;
+  if(col==='dies')dies=dies.filter(x=>x.id!==id);else trials=trials.filter(x=>x.id!==id);show();
+}
+async function loadAll(){
+  const[a,b]=await Promise.all([sb.from('dies').select('id,data').eq('plant_id',plant),sb.from('trials').select('id,data').eq('plant_id',plant)]);
+  if(a.error||b.error)throw a.error||b.error;
+  dies=a.data.map(r=>({...r.data,id:r.id}));trials=b.data.map(r=>({...r.data,id:r.id}));show();
+}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* modal */
+function modal(html,onSave,btn){btn=btn||'Сохранить';
+  $('#modal').innerHTML=`<div class="ov"><form class="dlg">${html}<div class="err" id="err"></div><div class="acts"><button type="button" id="cancel">Отмена</button><button class="pri" type="submit">${esc(btn)}</button></div></form></div>`;
+  const f=$('#modal form');f.querySelector('input,select')?.focus();
+  $('#cancel').onclick=()=>$('#modal').innerHTML='';
+  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;b.textContent='Сохраняю…';
+    try{const keep=await onSave(new FormData(f),f);if(!keep)$('#modal').innerHTML=''}catch(err){console.error(err);$('#err').textContent=err?.code==='too_big'?'Файл больше 50 МБ — укоротите видео.':'Не удалось сохранить. Проверьте интернет и попробуйте ещё раз.';b.disabled=false;b.textContent=btn}};
+}
+const opt=(arr,sel)=>arr.map(v=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(v)}</option>`).join('');
+function dieForm(d){
+  d=d||{};
+  modal(`<h2>${d.id?'Изменить матрицу':'Новая матрица'}</h2>
+  <div class="two"><div><label for="f1">Номер матрицы *</label><input id="f1" name="num" required value="${esc(d.num)}"></div>
+  <div><label for="f2">Пресс</label><input id="f2" name="press" value="${esc(d.press)}"></div></div>
+  <label for="f3">Профиль (артикул, название)</label><input id="f3" name="profile" value="${esc(d.profile)}">
+  <div class="two"><div><label for="f4">Сплав</label><input id="f4" name="alloy" placeholder="6060, 6063…" value="${esc(d.alloy)}"></div>
+  <div><label for="f5">Ручьёв</label><input id="f5" name="openings" inputmode="numeric" value="${esc(d.openings)}"></div></div>
+  <label for="f6">Клиент / заказ</label><input id="f6" name="client" value="${esc(d.client)}">
+  <div class="two"><div><label for="f9">Контейнер Ø, мм</label><input id="f9" name="container" inputmode="decimal" value="${esc(d.container)}"></div>
+  <div><label for="f10">Площадь профиля, мм²</label><input id="f10" name="area" inputmode="decimal" value="${esc(d.area)}"></div></div>
+  <div class="two"><div><label for="f11">Скорость плунжера, мм/с</label><input id="f11" name="ram" inputmode="decimal" value="${esc(d.ram)}"></div>
+  <div><label for="f12">T заготовки, °C</label><input id="f12" name="billet" inputmode="decimal" value="${esc(d.billet)}"></div></div>
+  <div class="two"><div><label for="f13">Охлаждение (обычное)</label><select id="f13" name="cool"><option value="">—</option>${opt(COOL,d.cool)}</select></div><div><label for="f14">Макс. растяжка, %</label><input id="f14" name="stretchMax" inputmode="decimal" value="${esc(d.stretchMax)}"></div></div>
+  <label for="f7">Статус</label><select id="f7" name="status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}"${(d.status||'test')===k?' selected':''}>${v}</option>`).join('')}</select>
+  <label for="f8">Заметки</label><textarea id="f8" name="notes">${esc(d.notes)}</textarea>`,
+  async fd=>{const o=Object.fromEntries(fd);const id=d.id||nid();const now=today();
+    await put('dies',id,{...strip(d),container:o.container.trim(),area:o.area.trim(),ram:o.ram.trim(),billet:o.billet.trim(),cool:o.cool||'',stretchMax:String(o.stretchMax||'').trim().replace(',','.'),num:o.num.trim(),press:o.press.trim(),profile:o.profile.trim(),alloy:o.alloy.trim(),openings:o.openings.trim(),client:o.client.trim(),status:o.status,notes:o.notes.trim(),created:d.created||now,updated:now});
+    if(!d.id){openId=id;show()}});
+}
+async function shrink(file,max){
+  const img=await createImageBitmap(file);const k=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c;
+}
+async function upl(blob,ext,type){
+  if(blob.size>50*1024*1024){const e=new Error('too big');e.code='too_big';throw e}
+  const path=plant+'/'+(crypto.randomUUID?crypto.randomUUID():nid())+'.'+ext;
+  const{error}=await sb.storage.from('media').upload(path,blob,{contentType:type||'application/octet-stream'});if(error)throw error;
+  return'sb:'+path;
+}
+async function uploadFiles(files){const ph=[],vi=[];
+  for(const file of files){if(!file||!file.size)continue;
+    if(String(file.type).startsWith('video/')){const ext=(String(file.name).split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';vi.push(await upl(file,ext,file.type))}
+    else{const c=await shrink(file,1400);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));ph.push(await upl(blob,'jpg','image/jpeg'))}}
+  return{ph,vi}}
+function mediaForm(t){
+  modal(`<h2>Добавить фото / видео к пробе</h2><label for="m1">Файлы — можно выбрать сразу несколько</label><input id="m1" type="file" name="files" accept="image/*,video/*" multiple required>`,
+  async fd=>{const{ph,vi}=await uploadFiles(fd.getAll('files'));const m=media(t);
+    await put('trials',t.id,{...strip(t),photo:'',video:'',photos:[...m.ph,...ph],videos:[...m.vi,...vi]})});
+}
+function trialForm(d,pre){pre=pre||{};const secs=(d.sections||[]).map(s=>s.name).filter(Boolean);
+  modal(`<h2>Проба · матрица № ${esc(d.num)}</h2>
+  <label for="t1">Дата</label><input id="t1" type="date" name="date" value="${today()}">
+  <label for="t2">Дефект</label><select id="t2" name="defect"><option value="">Без дефектов — профиль годный</option>${opt(DEFECTS,pre.defect)}</select>
+  <label for="t11">Участок</label><select id="t11" name="section"><option value="">— весь профиль —</option>${opt(secs,pre.section)}</select>
+  <label for="t3">Причина (как вы её видите)</label><input id="t3" name="cause" placeholder="Например: левая стенка опережает">
+  <label for="t4">Что исправляли</label><select id="t4" name="action"><option value="">— не исправляли —</option>${opt(ACTIONS,pre.action)}</select>
+  <label for="t12">На сколько, мм (+ удлинить, − подточить)</label><input id="t12" name="amount" inputmode="decimal" value="${esc(pre.amount)}">
+  <label for="t5">Подробности исправления</label><input id="t5" name="detail" placeholder="Где именно, как" value="${esc(pre.detail)}">
+  <div class="two"><div><label for="t13">Скорость профиля, м/мин</label><input id="t13" name="speed" inputmode="decimal"></div><div><label for="t14">T заготовки, °C</label><input id="t14" name="billetT" inputmode="decimal" value="${esc(d.billet)}"></div></div>
+  <div class="two"><div><label for="t15">Охлаждение</label><select id="t15" name="cool"><option value="">—</option>${opt(COOL,d.cool)}</select></div><div><label for="t16">Интенсивность охлаждения, %</label><input id="t16" name="coolPct" inputmode="decimal"></div></div>
+  <label for="t17">Растяжка, %</label><input id="t17" name="stretch" inputmode="decimal">
+  <label for="t6">Результат</label><select id="t6" name="result"><option value="">Ещё неизвестно</option>${Object.entries(RES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+  <label for="t9">Предложение / план (что делать дальше)</label><textarea id="t9" name="plan"></textarea>
+  <label for="t7">Фото и видео профиля / пояска — можно несколько</label><input id="t7" type="file" name="files" accept="image/*,video/*" multiple>
+  <label for="t8">Заметки</label><textarea id="t8" name="notes"></textarea>`,
+  async(fd)=>{const o=Object.fromEntries(fd);const{ph,vi}=await uploadFiles(fd.getAll('files'));
+    await put('trials',nid(),{dieId:d.id,date:o.date||today(),defect:o.defect,cause:o.cause.trim(),speed:num(o.speed),billetT:num(o.billetT),cool:o.cool||'',coolPct:num(o.coolPct),stretch:num(o.stretch),action:o.action,section:o.section||'',amount:num(o.amount),detail:o.detail.trim(),result:o.result,plan:(o.plan||'').trim(),notes:o.notes.trim(),photo:'',video:'',photos:ph,videos:vi,at:Date.now()});
+    const st=o.result==='ok'&&!o.defect?'ok':(o.defect?'corr':d.status);
+    if(st!==d.status||d.updated!==today())await put('dies',d.id,{...strip(d),status:st,updated:today()});
+  });
+}
+const strip=d=>{const{id,...r}=d;return r};
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:null};
+const r1=x=>Math.round(x*10)/10,r2=x=>Math.round(x*100)/100,sgn=x=>(x>0?'+':'')+x;
+function proc(d){const D=num(d.container),A=num(d.area),n=num(d.openings)||1,vr=num(d.ram),o=[];
+  if(A)o.push(['Вес метра (расчёт)',r2(A*0.0027)+' кг/м']);
+  if(D&&A){const R=Math.PI*D*D/4/(A*n);o.push(['Вытяжка (расчёт)',String(r1(R))]);if(vr)o.push(['Скорость профиля',r1(vr*R*0.06)+' м/мин'])}
+  return o}
+function balance(d){
+  const S=(d.sections||[]).filter(s=>num(s.t)&&num(s.L));if(!S.length)return[];
+  const Rc=num(d.container)?num(d.container)/2:null;
+  const v=S.map(s=>{const r=num(s.r);return num(s.t)/num(s.L)*(Rc&&r!=null?1+0.15*(1-Math.min(r/Rc,1)):1)});
+  const m=v.reduce((a,b)=>a+b,0)/v.length;
+  const pos=S.map((s,i)=>v[i]*num(s.L)/num(s.t));
+  const k=num(d.klt)||S.reduce((a,s,i)=>a+num(s.L)/(num(s.t)*pos[i]),0)/S.length;
+  return S.map((s,i)=>({...s,dev:v[i]/m-1,rec:Math.max(num(s.t),k*num(s.t)*pos[i]),k}));
+}
+function secHTML(d){
+  const B=balance(d);
+  if(!B.length)return`<div class="empty">Участки не заданы. Нажмите «Участки» и введите толщину стенок и длину поясков — появится расчёт баланса.</div>`;
+  const mx=Math.max(...B.map(s=>Math.abs(s.dev)),0.05);
+  return`<div class="tblw"><table class="tbl"><thead><tr><th>Участок</th><th>t, мм</th><th>L, мм</th><th>L/t</th><th>Поток</th><th>Рек. L</th><th>Δ</th></tr></thead><tbody>${B.map(s=>{const p=Math.round(s.dev*100);const c=p>3?'f':p<-3?'s':'';return`<tr><td>${esc(s.name||'—')}</td><td>${esc(s.t)}</td><td>${esc(s.L)}</td><td>${r1(num(s.L)/num(s.t))}</td><td><span class="fl">${p>0?'+':''}${p}%<i class="${c}" style="width:${Math.round(Math.abs(s.dev)/mx*60)+4}px"></i></span></td><td><b>${r1(s.rec)}</b></td><td>${sgn(r1(s.rec-num(s.L)))}</td></tr>`}).join('')}</tbody></table></div><p class="note">Поток — расчётная скорость участка относительно среднего (t/L с поправкой на расстояние от центра). Плюс — опережает, минус — отстаёт. Рек. L — рабочий поясок для равной скорости участков: L = k · t · поправка на положение, k = ${r1(B[0].k*10)/10}${d.klt?' (задано вами)':' (среднее по матрице)'}, не короче толщины стенки. Δ — на сколько изменить поясок, мм. Это приближение, не симуляция: вход, карманы, языки и тормоза не учитываются.</p>`;
+}
+function secForm(d){
+  const rows=[...(d.sections||[])];while(rows.length<10)rows.push({});
+  modal(`<h2>Участки · № ${esc(d.num)}</h2><p class="note">Толщина стенки t и длина пояска L — в мм. Расстояние от центра матрицы — по желанию. Пустые строки не сохраняются.</p>
+  <label for="kl">Базовое отношение L/t (пусто — среднее по матрице)</label><input id="kl" name="klt" inputmode="decimal" value="${esc(d.klt)}">
+  <div class="sec hd" style="margin-top:12px"><span>Участок</span><span>t, мм</span><span>L, мм</span><span>от центра</span></div>
+  ${rows.map((s,i)=>`<div class="sec"><input name="n${i}" aria-label="Участок ${i+1}" placeholder="напр. левая полка" value="${esc(s.name)}"><input name="t${i}" aria-label="Толщина ${i+1}" inputmode="decimal" value="${esc(s.t)}"><input name="L${i}" aria-label="Поясок ${i+1}" inputmode="decimal" value="${esc(s.L)}"><input name="r${i}" aria-label="От центра ${i+1}" inputmode="decimal" value="${esc(s.r)}"></div>`).join('')}`,
+  async fd=>{const o=Object.fromEntries(fd);const sections=[];
+    rows.forEach((_,i)=>{const c=k=>String(o[k+i]||'').trim().replace(',','.');const s={name:String(o['n'+i]||'').trim(),t:c('t'),L:c('L'),r:c('r')};if(s.name||s.t||s.L)sections.push(s)});
+    await put('dies',d.id,{...strip(d),sections,klt:String(o.klt||'').trim().replace(',','.'),updated:today()})});
+}
+function adviseForm(d){
+  const B=balance(d);
+  modal(`<h2>Совет по коррекции · № ${esc(d.num)}</h2>
+  <label for="a1">Дефект</label><select id="a1" name="defect">${opt(DEFECTS)}</select>
+  <label for="a2">Участок</label><select id="a2" name="sec">${B.length?B.map((s,i)=>`<option value="${i}">${esc(s.name||'Участок '+(i+1))}</option>`).join(''):'<option value="">участки не заданы</option>'}</select>
+  <label for="a3">Что происходит на участке</label><select id="a3" name="dir"><option value="fast">Опережает — идёт быстрее</option><option value="slow">Отстаёт — идёт медленнее</option></select>
+  <label for="a4">Насколько сильно</label><select id="a4" name="sev"><option value="0.03">Слабо</option><option value="0.06" selected>Средне</option><option value="0.1">Сильно</option></select>
+  ${B.length?'':'<p class="note">Без участков совет будет только по истории журнала. Лучше сначала заполнить «Участки».</p>'}`,
+  async fd=>{showAdvice(d,B,Object.fromEntries(fd));return true},'Получить совет');
+}
+function showAdvice(d,B,o){
+  const s=+o.sev,sec=o.sec!==''&&o.sec!=null?B[+o.sec]:null,fast=o.dir==='fast';
+  let main='',alt='',why='',warn='',agree=false;const pre={defect:o.defect,section:sec?.name||''};
+  if(sec){const L=num(sec.L),t=num(sec.t),nm=esc(sec.name||'участок');
+    const a=fast?L/(1-s*0.7)-L:L-L/(1+s*0.7),b=fast?L/(1-s*1.3)-L:L-L/(1+s*1.3),mid=(a+b)/2;
+    if(fast){main=`Замедлить «${nm}»: удлинить / подтормозить поясок на <b class="big">+${r1(a)}…${r1(b)} мм</b> (${r1(L)} → ≈${r1(L+mid)} мм)`;pre.action=ACTIONS[1];pre.amount=r1(mid)}
+    else{main=`Ускорить «${nm}»: подточить поясок на <b class="big">−${r1(a)}…${r1(b)} мм</b> (${r1(L)} → ≈${r1(L-mid)} мм)`;pre.action=ACTIONS[0];pre.amount=-r1(mid);if(L-mid<t)warn='Поясок получится короче толщины стенки — лучше ускорить через вход / карман.'}
+    const others=B.filter(x=>x!==sec);
+    if(others.length){const o2=others.reduce((p,x)=>fast?(x.dev<p.dev?x:p):(x.dev>p.dev?x:p));const L2=num(o2.L),k=s/2;
+      alt=fast?`подточить отстающий участок «${esc(o2.name)}» на −${r1(L2-L2/(1+k))} мм`:`подтормозить опережающий участок «${esc(o2.name)}» на +${r1(L2/(1-k)-L2)} мм`}
+    const p=Math.round(sec.dev*100);
+    if((fast&&p>2)||(!fast&&p<-2)){agree=true;why=`Расчёт подтверждает: по геометрии участок идёт на ${sgn(p)}% относительно среднего.`}
+    else if(Math.abs(p)<=2)why=`По геометрии участок сбалансирован (${sgn(p)}%). Причина, скорее всего, во входе / карманах, температуре или износе — проверьте и их.`;
+    else why=`Расчёт показывает обратное (${sgn(p)}%). Проверьте данные участков и износ пояска.`;
+  }
+  const sim=trials.filter(t=>t.defect===o.defect&&t.action),ok=sim.filter(t=>t.result==='ok');
+  const am=ok.map(t=>num(t.amount)).filter(x=>x!=null);
+  const hist=sim.length?`Похожие случаи (дефект «${esc(o.defect)}»): ${sim.length}, помогло ${ok.length} (${Math.round(ok.length/sim.length*100)}%)${am.length?`, средняя правка ${sgn(r1(am.reduce((a,b)=>a+b,0)/am.length))} мм`:''}.`:'Похожих записей в журнале пока нет — совет только по расчёту.';
+  const c=1+(agree?1:0)+(ok.length>=3?1:0);
+  $('#modal').innerHTML=`<div class="ov"><div class="dlg"><h2>Совет · № ${esc(d.num)}</h2>
+  ${main?`<div class="adv">${main}</div>`:'<p>Для расчёта нужны участки матрицы.</p>'}
+  ${alt?`<p><span style="color:var(--mut)">Альтернатива:</span> ${alt}</p>`:''}
+  ${warn?`<p style="color:var(--bad)">${esc(warn)}</p>`:''}
+  ${why?`<p>${esc(why)}</p>`:''}<p>${hist}</p>${hintFor(o.defect)}
+  <p>Уверенность: <span class="dots">${'●'.repeat(c)}${'○'.repeat(3-c)}</span></p>
+  <p class="note">Это расчётная подсказка, а не симуляция. Решение принимает корректировщик.</p>
+  <div class="acts"><button id="cancel">Закрыть</button><button class="pri" id="toTrial">Записать как пробу</button></div></div></div>`;
+  $('#cancel').onclick=()=>$('#modal').innerHTML='';
+  $('#toTrial').onclick=()=>trialForm(d,pre);
+}
+const factBox=f=>`<div class="tc" style="margin-top:10px"><div class="grid" style="margin:0">${f.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div></div>`;
+function portHTML(d){
+  const P=(d.ports||[]).filter(p=>num(p.A)),A=num(d.area),D=num(d.container),pk=num(d.pocketA),ph=num(d.pocketH),n=num(d.openings)||1,Ac=D?Math.PI*D*D/4:null;
+  if(!P.length&&!pk)return`<div class="empty">Окна и прикамера не заданы. Нажмите «Окна / прикамера» и введите площади.</div>`;
+  let h='';
+  if(P.length){const SA=P.reduce((a,p)=>a+num(p.A),0),SF=P.reduce((a,p)=>a+(num(p.F)||0),0);
+    h+=`<div class="tblw"><table class="tbl"><thead><tr><th>Окно</th><th>Площадь, мм²</th><th>Доля</th><th>Питает, мм²</th><th>Нужная доля</th><th>Рек. площадь</th><th>Δ</th></tr></thead><tbody>${P.map(p=>{const a=num(p.A),f=num(p.F),need=SF&&f?f/SF:null,rec=need!=null?SA*need:null;return`<tr><td>${esc(p.name||'—')}</td><td>${esc(p.A)}</td><td>${Math.round(a/SA*100)}%</td><td>${esc(p.F||'—')}</td><td>${need!=null?Math.round(need*100)+'%':'—'}</td><td><b>${rec!=null?Math.round(rec):'—'}</b></td><td>${rec!=null?sgn(Math.round(rec-a)):'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+    const f=[['Сумма окон',Math.round(SA)+' мм²']];
+    if(Ac){f.push(['Вытяжка на окнах (контейнер / окна)',String(r1(Ac/SA))]);f.push(['Окна от площади контейнера',Math.round(SA/Ac*100)+'%'])}
+    if(A)f.push(['Окна / профиль',String(r1(SA/(A*n)))]);
+    h+=factBox(f)}
+  if(pk){const f=[['Площадь прикамеры',pk+' мм²']];
+    if(ph){f.push(['Глубина прикамеры',ph+' мм']);f.push(['Объём прикамеры',r1(pk*ph/1000)+' см³'])}
+    if(A)f.push(['Прикамера / профиль',String(r1(pk/(A*n)))]);
+    if(Ac)f.push(['Вытяжка на прикамере',String(r1(Ac/pk))]);
+    h+=factBox(f)}
+  return h+`<p class="note">Рек. площадь окна — чтобы каждое окно подавало металл пропорционально площади участка профиля, который оно питает. Окна дальше от центра на практике делают немного больше. Нормы отношений задаёт ваш опыт — это расчёт, не симуляция.</p>`;
+}
+function wallCalc(d){
+  const B=balance(d);
+  $('#modal').innerHTML=`<div class="ov"><div class="dlg"><h2>Поясок → толщина стенки · № ${esc(d.num)}</h2>
+  ${B.length?`<label for="w0">Участок</label><select id="w0"><option value="">— ввести вручную —</option>${B.map((s,i)=>`<option value="${i}">${esc(s.name||'Участок '+(i+1))}</option>`).join('')}</select>`:''}
+  <div class="two"><div><label for="w1">Стенка по чертежу, мм</label><input id="w1" inputmode="decimal"></div><div><label for="w2">Стенка замер, мм</label><input id="w2" inputmode="decimal"></div></div>
+  <div class="two"><div><label for="w3">Поясок сейчас, мм</label><input id="w3" inputmode="decimal"></div><div><label for="w4">Поясок новый, мм</label><input id="w4" inputmode="decimal"></div></div>
+  <div id="wres" class="adv" aria-live="polite"></div>
+  <p class="note">Формулы (по сохранению объёма: отстающий участок вытягивается и стенка тоньше, опережающий — толще):<br>Стенка после правки: t′ ≈ tзамер × L / L′ (с поправкой на долю участка, если выбран участок).<br>Нужный поясок: L′ = L × tзамер / tчертёж.<br>Не учитывает смещение иглы / языка, прогиб матрицы и износ — если стенка из допуска по этим причинам, поясок не поможет.</p>
+  <div class="acts"><button id="cancel">Закрыть</button></div></div></div>`;
+  const g=id=>num($('#'+id).value);let w=0;
+  const calc=()=>{const tn=g('w1'),tm=g('w2'),L=g('w3'),L2=g('w4');let h='';
+    if(tn&&tm&&L){const need=L*tm/tn;h+=`Для стенки по чертежу ${r2(tn)} мм поясок нужен ≈ <b class="big">${r2(need)} мм</b> (${sgn(r2(need-L))} мм).<br>`;if(need<tn)h+=`<span style="color:var(--bad)">Поясок получится короче стенки — лучше ускорить через вход / карман.</span><br>`}
+    if(tm&&L&&L2){const k=L/L2,t2=tm*k/(1+(k-1)*w);h+=`При пояске ${r2(L2)} мм стенка станет ≈ <b class="big">${r2(t2)} мм</b> (${sgn(r2(t2-tm))} мм к замеру${tn?`, ${sgn(r2(t2-tn))} мм к чертежу`:''}).`}
+    $('#wres').innerHTML=h||'Введите стенку по чертежу, замер и текущий поясок. Добавьте новый поясок, чтобы увидеть результат.'};
+  $('#modal').querySelectorAll('input').forEach(i=>i.oninput=calc);
+  const sel=$('#w0');if(sel)sel.onchange=()=>{const s=sel.value!==''?B[+sel.value]:null;w=s&&B.length>1?1/B.length:0;if(s){$('#w1').value=s.t;$('#w3').value=s.L}calc()};
+  $('#cancel').onclick=()=>$('#modal').innerHTML='';calc();
+}
+function flowCalc(d){
+  const P=(d.ports||[]).filter(p=>num(p.A)),SA=P.reduce((a,p)=>a+num(p.A),0);
+  $('#modal').innerHTML=`<div class="ov"><div class="dlg"><h2>Окно / карман → толщина стенки · № ${esc(d.num)}</h2>
+  <label for="v0">Что меняем</label><select id="v0"><option value="win">Окно подачи</option><option value="pk">Карман</option></select>
+  ${P.length?`<div id="vpw"><label for="vp">Окно из паспорта</label><select id="vp"><option value="">— ввести вручную —</option>${P.map((p,i)=>`<option value="${i}">${esc(p.name||'Окно '+(i+1))}</option>`).join('')}</select></div>`:''}
+  <div class="two"><div><label for="v1">Стенка по чертежу, мм</label><input id="v1" inputmode="decimal"></div><div><label for="v2">Стенка замер, мм</label><input id="v2" inputmode="decimal"></div></div>
+  <div class="two"><div><label for="v3" id="v3l">Площадь сейчас, мм²</label><input id="v3" inputmode="decimal"></div><div><label for="v4">Площадь новая, мм²</label><input id="v4" inputmode="decimal"></div></div>
+  <div class="two"><div id="v5w"><label for="v5">Сумма всех окон, мм²</label><input id="v5" inputmode="decimal" value="${SA?Math.round(SA):''}"></div><div><label for="v6">Коэф. влияния</label><input id="v6" inputmode="decimal" value="1"></div></div>
+  <div id="vres" class="adv" aria-live="polite"></div>
+  <p class="note">Принцип: больше площадь подачи → участок идёт быстрее → стенка толще.<br>Окно: t′ ≈ tзамер × [r / (1 + (r−1)·A/ΣA)]^k, где r = A′/A — учитывает, что остальные окна получают меньше металла.<br>Карман: t′ ≈ tзамер × (A′/A)^k. Площадь кармана над участком = ширина × глубина.<br>k — коэффициент влияния: для окна начально 1, для кармана 0,5 (поясок всё равно тормозит). Подгоняйте k по своим пробам — так результат станет ближе к точному. Смещение иглы, прогиб и износ не учитываются.</p>
+  <div class="acts"><button id="cancel">Закрыть</button></div></div></div>`;
+  const g=id=>num($('#'+id).value),mode=()=>$('#v0').value;
+  const calc=()=>{const win=mode()==='win',tn=g('v1'),tm=g('v2'),A=g('v3'),A2=g('v4'),S=g('v5'),k=g('v6')||1;
+    const w=win&&S&&A&&S>A?A/S:0;let h='';
+    if(tm&&A&&A2){const r=A2/A,q=Math.pow(r/(1+(r-1)*w),k),t2=tm*q;h+=`При площади ${Math.round(A2)} мм² (${sgn(Math.round((r-1)*100))}%) стенка станет ≈ <b class="big">${r2(t2)} мм</b> (${sgn(r2(t2-tm))} мм к замеру${tn?`, ${sgn(r2(t2-tn))} мм к чертежу`:''}).<br>`}
+    if(tn&&tm&&A){const s=Math.pow(tn/tm,1/k);if(s*w<1){const r=s*(1-w)/(1-s*w),need=A*r;h+=`Для стенки по чертежу ${r2(tn)} мм площадь нужна ≈ <b class="big">${Math.round(need)} мм²</b> (${sgn(Math.round((r-1)*100))}%, ${sgn(Math.round(need-A))} мм²).`}else h+=`<span style="color:var(--bad)">Одним этим ${win?'окном':'карманом'} до чертежа не дотянуть — нужна правка пояска или соседних окон.</span>`}
+    $('#vres').innerHTML=h||'Введите стенку по чертежу, замер и текущую площадь. Добавьте новую площадь, чтобы увидеть результат.'};
+  const setMode=()=>{const win=mode()==='win';$('#v5w').hidden=!win;const pw=$('#vpw');if(pw)pw.hidden=!win;$('#v3l').textContent=win?'Площадь окна сейчас, мм²':'Площадь кармана сейчас, мм²';$('#v6').value=win?'1':'0.5';calc()};
+  $('#modal').querySelectorAll('input').forEach(i=>i.oninput=calc);
+  $('#v0').onchange=setMode;
+  const vp=$('#vp');if(vp)vp.onchange=()=>{const p=vp.value!==''?P[+vp.value]:null;if(p)$('#v3').value=p.A;calc()};
+  $('#cancel').onclick=()=>$('#modal').innerHTML='';setMode();
+}
+function strandCalc(d){
+  const n0=Math.min(Math.max(num(d.openings)||2,2),8),B=balance(d),Lavg=B.length?r2(B.reduce((a,s)=>a+num(s.L),0)/B.length):'';
+  $('#modal').innerHTML=`<div class="ov"><div class="dlg"><h2>Разница в длине по ручьям · № ${esc(d.num)}</h2>
+  <p class="note">Замерьте длину каждого ручья в один момент (например, на выходе за одно прессование).</p>
+  <div class="two"><div><label for="s0">Ручьёв</label><input id="s0" inputmode="numeric" value="${n0}"></div><div><label for="sL">Поясок (средний), мм</label><input id="sL" inputmode="decimal" value="${Lavg}"></div></div>
+  <label for="sS">Допустимая растяжка, %</label><input id="sS" inputmode="decimal" value="${esc(d.stretchMax||'')}">
+  <div id="sRows"></div>
+  <div id="sres" class="adv" aria-live="polite"></div>
+  <p class="note">Ручей длиннее среднего идёт быстрее. Скорость ∝ 1/L пояска, поэтому для выравнивания: L′ = L × длина ручья / средняя длина. Если разброс (макс / мин − 1) больше допустимой растяжки, растяжка не выровняет — нужна правка поясков, окон или карманов ручья. Это приближение — уточняйте по пробам.</p>
+  <div class="acts"><button id="cancel">Закрыть</button></div></div></div>`;
+  const calc=()=>{const v=[...document.querySelectorAll('#sRows input')].map(i=>num(i.value)),ok=v.filter(x=>x>0),L=num($('#sL').value),S=num($('#sS').value);
+    if(ok.length<2){$('#sres').innerHTML='Введите длину минимум двух ручьёв.';return}
+    const avg=ok.reduce((a,b)=>a+b,0)/ok.length,mx=Math.max(...ok),mn=Math.min(...ok),spread=(mx/mn-1)*100;
+    let h=`<b>Разброс: ${r2(spread)}%</b> (${r2(mx-mn)} м из ${r2(mx)} м).<br>`;
+    v.forEach((x,i)=>{if(!(x>0))return;const p=(x/avg-1)*100;let a='';
+      if(Math.abs(p)<0.3)a='в норме';
+      else if(L){const L2=L*x/avg;a=p>0?`подтормозить: поясок +${r2(L2-L)} мм (${r2(L)} → ${r2(L2)})`:`подточить: поясок −${r2(L-L2)} мм (${r2(L)} → ${r2(L2)})`}
+      else a=p>0?'опережает — подтормозить':'отстаёт — ускорить';
+      h+=`Ручей ${i+1}: ${sgn(r2(p))}% — ${a}<br>`});
+    if(S!=null)h+=spread<=S?`Растяжка ${r2(S)}% перекроет разницу ${r2(spread)}% — правка не обязательна, но короткий ручей будет растянут сильнее.`:`<span style="color:var(--bad)">Разница ${r2(spread)}% больше допустимой растяжки ${r2(S)}% — растяжкой не выровнять, нужна правка.</span>`;
+    $('#sres').innerHTML=h};
+  const rows=()=>{const n=Math.min(Math.max(Math.round(num($('#s0').value)||2),2),8),old=[...document.querySelectorAll('#sRows input')].map(i=>i.value);
+    $('#sRows').innerHTML=`<div class="two">${Array.from({length:n},(_,i)=>`<div><label for="sr${i}">Ручей ${i+1}: длина, м</label><input id="sr${i}" inputmode="decimal" value="${esc(old[i]||'')}"></div>`).join('')}</div>`;
+    $('#sRows').querySelectorAll('input').forEach(i=>i.oninput=calc)};
+  $('#s0').oninput=()=>{rows();calc()};$('#sL').oninput=calc;$('#sS').oninput=calc;
+  $('#cancel').onclick=()=>$('#modal').innerHTML='';rows();calc();
+}
+function aiAdvisor(d){
+  $('#modal').innerHTML=`<div class="ov"><div class="dlg"><h2>Советник · № ${esc(d.num)}</h2>
+  <label for="ai1">Опишите дефект своими словами</label><textarea id="ai1" placeholder="Например: волна на полке со стороны обшивки, сильнее в конце заготовки"></textarea>
+  <label for="ai2">Фото профиля или пояска (по желанию)</label><input id="ai2" type="file" accept="image/*" multiple>
+  <div class="err" id="aiErr"></div>
+  <div id="aiOut" aria-live="polite"></div>
+  <div class="acts"><button id="cancel">Закрыть</button><button class="pri" id="aiGo">Получить решение</button></div></div></div>`;
+  $('#cancel').onclick=()=>$('#modal').innerHTML='';
+  $('#ai1').focus();
+  $('#aiGo').onclick=()=>aiRun(d);
+}
+async function aiRun(d){
+  const txt=$('#ai1').value.trim(),btn=$('#aiGo'),out=$('#aiOut'),er=$('#aiErr');er.textContent='';
+  if(!txt){er.textContent='Опишите дефект.';return}
+  btn.disabled=true;btn.textContent='Думаю…';out.innerHTML='<p class="note">Советник изучает матрицу, расчёты и журнал…</p>';
+  try{
+    const images=[];for(const f of [...$('#ai2').files].slice(0,4)){const c=await shrink(f,1200);images.push(c.toDataURL('image/jpeg',.8).split(',')[1])}
+    const B=balance(d),secs=(d.sections||[]).map(s=>s.name).filter(Boolean);
+    const mine=trials.filter(t=>t.dieId===d.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,15);
+    const other=trials.filter(t=>t.dieId!==d.id&&t.defect&&t.action).slice(-40);
+    const slim=t=>({date:t.date,defect:t.defect,section:t.section,cause:t.cause,action:t.action,amount_mm:t.amount,detail:t.detail,result:t.result?RES[t.result]:'неизвестно',speed:t.speed,billetT:t.billetT,cool:t.cool,stretch:t.stretch,plan:t.plan,notes:t.notes});
+    const dieInfo={num:d.num,profile:d.profile,alloy:d.alloy,press:d.press,openings:d.openings,container_mm:d.container,area_mm2:d.area,ram_mm_s:d.ram,billet_C:d.billet,cool:d.cool,stretchMax_pct:d.stretchMax,notes:d.notes,ports:d.ports,pocket_area:d.pocketA,pocket_depth:d.pocketH};
+    const bal=B.map(s=>({section:s.name,t:s.t,L:s.L,flow_dev_pct:Math.round(s.dev*100),rec_L:r2(s.rec)}));
+    const LN={ru:'русский',ro:'румынский',en:'английский'}[lang]||'русский';
+    const prompt=`Ты — опытный корректировщик матриц для прессования алюминиевых профилей. Коллега у пресса просит одно конкретное решение по коррекции.
+Пиши на языке: ${LN}, коротко, техническими терминами корректировщика.
+Опирайся на: описание коллеги, фото (если есть), паспорт матрицы, расчёт баланса участков (flow_dev_pct: плюс — опережает, минус — отстаёт; rec_L — расчётный поясок для равной скорости), историю проб этой матрицы и похожие случаи с других матриц. Расчёты — приближение: если история проб им противоречит, доверяй истории.
+Предлагай осторожные величины правки. Не выдумывай данных, которых нет. Если данных не хватает для уверенного решения, напиши в check, что замерить, и поставь низкую уверенность.
+Паспорт матрицы: ${JSON.stringify(dieInfo)}
+Баланс участков: ${JSON.stringify(bal)}
+Пробы этой матрицы (новые сначала): ${JSON.stringify(mine.map(slim))}
+Похожие случаи с других матриц: ${JSON.stringify(other.map(slim))}
+Фото приложено: ${images.length}
+Описание коллеги: ${JSON.stringify(txt)}
+Верни только JSON-объект. Поля defect, section и action — строго строка из списка как есть (по-русски) или пустая строка; остальные текстовые поля — на языке ответа.
+{"decision":"одно решение одной-двумя фразами","defect":"одно из ${DEFECTS.join(' | ')}","section":"одно из ${secs.join(' | ')||'(участки не заданы)'}","action":"одно из ${ACTIONS.join(' | ')}","amount_mm":число (плюс — удлинить/подтормозить поясок, минус — подточить) или null,"why":"почему, со ссылкой на расчёт и историю","if_not":"что делать, если не поможет","avoid":"чего не делать","check":"что проверить или замерить","confidence":"low|medium|high"}`;
+    const{data:{session}}=await sb.auth.getSession();
+    const res=await fetch('/api/advise',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(session?.access_token||'')},body:JSON.stringify({prompt,images})});
+    if(res.status===503){out.innerHTML='';er.textContent='Советник ещё не подключён. Пока используйте «Расчёты» → «Совет по формуле».';return}
+    if(res.status===429){out.innerHTML='';er.textContent='Слишком много запросов. Подождите минуту.';return}
+    if(!res.ok)throw new Error('http '+res.status);
+    showAi(d,await res.json());
+  }catch(e){console.error(e);out.innerHTML='';er.textContent='Не удалось получить ответ. Попробуйте ещё раз.'}
+  finally{btn.disabled=false;btn.textContent='Получить решение'}
+}
+function showAi(d,r){
+  r=r&&typeof r==='object'?r:{};
+  const secs=(d.sections||[]).map(s=>s.name),defect=DEFECTS.includes(r.defect)?r.defect:'',action=ACTIONS.includes(r.action)?r.action:'',section=secs.includes(r.section)?r.section:'',amount=typeof r.amount_mm==='number'&&isFinite(r.amount_mm)?r2(r.amount_mm):null;
+  const c={low:1,medium:2,high:3}[r.confidence]||1;
+  const row=(k,v)=>v?`<p><span style="color:var(--mut)">${k}</span> <span class="raw">${esc(v)}</span></p>`:'';
+  $('#aiOut').innerHTML=`<div class="tc" style="margin-top:12px"><div class="adv"><b class="big raw" style="white-space:normal;display:block">${esc(r.decision||'')}</b>${amount!=null?`<div>${amount>0?'+':''}${amount} мм${section?' · <span class="raw">'+esc(section)+'</span>':''}</div>`:''}</div>${row('Почему:',r.why)}${row('Если не поможет:',r.if_not)}${row('Не делать:',r.avoid)}${row('Проверить:',r.check)}<p>Уверенность: <span class="dots">${'●'.repeat(c)}${'○'.repeat(3-c)}</span></p><p class="note">Советник может ошибаться. Решение принимает корректировщик.</p><div class="acts"><button class="pri" id="aiSave">Записать как пробу</button></div></div>`;
+  $('#aiSave').onclick=()=>trialForm(d,{defect,section,action,amount,detail:String(r.decision||'').slice(0,300)});
+}
+function calcMenu(d){
+  const items=[['wall','Поясок → стенка','Как изменится толщина стенки при новой длине пояска'],['flow','Окно / карман → стенка','Как изменится стенка при правке окна или кармана'],['strand','Разница в ручьях','Разная длина профиля по ручьям: правка и растяжка'],['advise','Совет по формуле','Быстрый расчёт без ИИ']];
+  $('#modal').innerHTML=`<div class="ov"><div class="dlg"><h2>Расчёты · № ${esc(d.num)}</h2>${items.map(([k,t,s])=>`<button class="mi" data-calc="${k}"><b>${t}</b><span>${s}</span></button>`).join('')}<div class="acts"><button id="cancel">Закрыть</button></div></div></div>`;
+  $('#cancel').onclick=()=>$('#modal').innerHTML='';
+  const fn={wall:wallCalc,flow:flowCalc,strand:strandCalc,advise:adviseForm};
+  $('#modal').querySelectorAll('[data-calc]').forEach(b=>b.onclick=()=>fn[b.dataset.calc](d));
+}
+function portForm(d){
+  const rows=[...(d.ports||[])];while(rows.length<8)rows.push({});
+  const g='style="grid-template-columns:2fr 1fr 1fr"';
+  modal(`<h2>Окна и прикамера · № ${esc(d.num)}</h2>
+  <p class="note">Для каждого окна подачи: его площадь и площадь участка профиля, который оно питает, — в мм². Пустые строки не сохраняются.</p>
+  <div class="sec hd" ${g}><span>Окно</span><span>Площадь</span><span>Питает</span></div>
+  ${rows.map((p,i)=>`<div class="sec" ${g}><input name="pn${i}" aria-label="Окно ${i+1}" placeholder="напр. окно 1" value="${esc(p.name)}"><input name="pa${i}" aria-label="Площадь окна ${i+1}" inputmode="decimal" value="${esc(p.A)}"><input name="pf${i}" aria-label="Питает ${i+1}" inputmode="decimal" value="${esc(p.F)}"></div>`).join('')}
+  <div class="two"><div><label for="pk1">Прикамера: площадь, мм²</label><input id="pk1" name="pocketA" inputmode="decimal" value="${esc(d.pocketA)}"></div>
+  <div><label for="pk2">Прикамера: глубина, мм</label><input id="pk2" name="pocketH" inputmode="decimal" value="${esc(d.pocketH)}"></div></div>`,
+  async fd=>{const o=Object.fromEntries(fd);const c=v=>String(v||'').trim().replace(',','.');const ports=[];
+    rows.forEach((_,i)=>{const p={name:String(o['pn'+i]||'').trim(),A:c(o['pa'+i]),F:c(o['pf'+i])};if(p.name||p.A)ports.push(p)});
+    await put('dies',d.id,{...strip(d),ports,pocketA:c(o.pocketA),pocketH:c(o.pocketH),updated:today()})});
+}
+function confirmBox(text,go){
+  $('#modal').innerHTML=`<div class="ov"><div class="dlg"><h2>${esc(text)}</h2><p style="color:var(--mut)">Это действие нельзя отменить.</p><div class="acts"><button id="cancel">Отмена</button><button class="pri" id="yes" style="background:var(--bad);border-color:var(--bad);color:#fff">Удалить</button></div></div></div>`;
+  $('#cancel').onclick=()=>$('#modal').innerHTML='';$('#yes').onclick=async()=>{try{await go()}catch(e){console.error(e)}finally{$('#modal').innerHTML=''}};
+}
+
+/* plant & team */
+async function teamForm(){
+  $('#modal').innerHTML=`<div class="ov"><div class="dlg"><p class="note">Загрузка…</p></div></div>`;
+  const{data:mem}=await sb.from('members').select('user_id,email,role').eq('plant_id',plant);
+  let inv=[];if(role==='admin'){const r=await sb.from('invites').select('email').eq('plant_id',plant);inv=r.data||[]}
+  const others=memberships.filter(x=>x.plant_id!==plant);
+  $('#modal').innerHTML=`<div class="ov"><div class="dlg"><h2>Завод: <span class="raw">${esc(plantName)}</span></h2>
+  <p class="note">Вы вошли как <span class="raw">${esc(user.email)}</span></p>
+  <h3>Команда</h3>
+  ${(mem||[]).map(m=>`<div class="mrow"><span class="raw">${esc(m.email||'—')}</span><span>${m.role==='admin'?'администратор':'участник'}</span>${role==='admin'&&m.user_id!==user.id?`<button class="del" data-rm="${esc(m.user_id)}">Убрать</button>`:''}</div>`).join('')}
+  ${inv.map(i=>`<div class="mrow"><span class="raw">${esc(i.email)}</span><span>приглашён</span><button class="del" data-unv="${esc(i.email)}">Отменить</button></div>`).join('')}
+  ${role==='admin'?`<form id="invF"><label for="iv">Пригласить по почте Google</label><div class="row"><input id="iv" type="email" required placeholder="name@gmail.com"><button class="pri" type="submit">Пригласить</button></div><p class="note">Человек войдёт через Google с этой почтой и сразу попадёт в ваш завод. Другие заводы ваши данные не видят.</p></form>`:''}
+  ${others.length?`<h3>Другие заводы</h3>${others.map(x=>`<button class="mi" data-sw="${esc(x.plant_id)}"><b class="raw">${esc(x.plants?.name||'')}</b></button>`).join('')}`:''}
+  <div class="err" id="err"></div>
+  <div class="acts"><button id="out">Выйти</button><button id="cancel">Закрыть</button></div></div></div>`;
+  $('#cancel').onclick=()=>$('#modal').innerHTML='';
+  $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+  const f=$('#invF');if(f)f.onsubmit=async e=>{e.preventDefault();const em=$('#iv').value.trim().toLowerCase();if(!em)return;
+    const{error}=await sb.from('invites').insert({plant_id:plant,email:em});if(error&&error.code!=='23505'){$('#err').textContent='Не удалось пригласить. Попробуйте ещё раз.';return}teamForm()};
+  $('#modal').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{await sb.from('members').delete().eq('plant_id',plant).eq('user_id',b.dataset.rm);teamForm()});
+  $('#modal').querySelectorAll('[data-unv]').forEach(b=>b.onclick=async()=>{await sb.from('invites').delete().eq('plant_id',plant).eq('email',b.dataset.unv);teamForm()});
+  $('#modal').querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('plant',b.dataset.sw)}catch(e){}location.reload()});
+}
+
+/* events */
+$('#addDie').onclick=()=>dieForm();
+$('#plantBtn').onclick=()=>teamForm();
+$('#q').oninput=list;
+$('#chips').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filter=b.dataset.f;chips();list()}};
+$('#list').onclick=e=>{const b=e.target.closest('[data-open]');if(b){openId=b.dataset.open;show();scrollTo(0,0)}};
+$('#dieView').addEventListener('click',e=>{
+  const d=dies.find(x=>x.id===openId);if(!d)return;
+  if(e.target.id==='back'){openId=null;show()}
+  else if(e.target.id==='addTrial')trialForm(d);
+  else if(e.target.id==='editDie')dieForm(d);
+  else if(e.target.id==='secDie')secForm(d);
+  else if(e.target.id==='portDie')portForm(d);
+  else if(e.target.id==='wallBtn')wallCalc(d);
+  else if(e.target.id==='flowBtn')flowCalc(d);
+  else if(e.target.id==='strandBtn')strandCalc(d);
+  else if(e.target.id==='calcBtn')calcMenu(d);
+  else if(e.target.id==='aiBtn')aiAdvisor(d);
+  else if(e.target.id==='advise')adviseForm(d);
+  else if(e.target.id==='delDie')confirmBox('Удалить матрицу № '+d.num+' и все её пробы?',async()=>{for(const t of trials.filter(t=>t.dieId===d.id))await del('trials',t.id);await del('dies',d.id);openId=null;show()});
+  else if(e.target.closest('[data-zoom]')){const u=srcOf(e.target.closest('[data-zoom]').dataset.zoom);if(!u)return;$('#modal').innerHTML=`<div class="ov lb" id="lb"><img src="${esc(u)}" alt="Фото пробы"></div>`;$('#lb').onclick=()=>$('#modal').innerHTML=''}
+  else if(e.target.dataset.addm){const t=trials.find(x=>x.id===e.target.dataset.addm);if(t)mediaForm(t)}
+  else if(e.target.dataset.delt)confirmBox('Удалить эту пробу?',()=>del('trials',e.target.dataset.delt));
+});
+$('#dieView').addEventListener('change',async e=>{if(e.target.id==='stSel'){const d=dies.find(x=>x.id===openId);if(d&&d.status!==e.target.value)await put('dies',d.id,{...strip(d),status:e.target.value,updated:today()})}});
+
+/* i18n: RU / RO / EN, auto by device language */
+const L10N=[
+["Журнал матриц","Jurnal matrițe","Die log"],
+["Расчёты · №","Calcule · nr.","Calculations · no."],
+["Советник · №","Consilier · nr.","Advisor · no."],
+["Советник изучает матрицу, расчёты и журнал…","Consilierul analizează matrița, calculele și jurnalul…","The advisor is reviewing the die, calculations and log…"],
+["Советник ещё не подключён. Пока используйте «Расчёты» → «Совет по формуле».","Consilierul nu este încă conectat. Deocamdată folosiți «Calcule» → «Recomandare după formulă».","The advisor isn't connected yet. For now use «Calculations» → «Formula-based advice»."],
+["Советник может ошибаться. Решение принимает корректировщик.","Consilierul poate greși. Decizia aparține corectorului.","The advisor can be wrong. The die corrector decides."],
+["Советник","Consilier","Advisor"],
+["Опишите дефект своими словами","Descrieți defectul cu cuvintele dvs.","Describe the defect in your own words"],
+["Например: волна на полке со стороны обшивки, сильнее в конце заготовки","De ex.: ondulație pe aripa dinspre placare, mai puternică la sfârșitul țaglei","E.g. wave on the skin-side flange, worse at the end of the billet"],
+["Фото профиля или пояска (по желанию)","Foto profil sau portanță (opțional)","Photo of profile or bearing (optional)"],
+["Получить решение","Obține soluția","Get solution"],
+["Опишите дефект.","Descrieți defectul.","Describe the defect."],
+["Думаю…","Analizez…","Thinking…"],
+["Слишком много запросов. Подождите минуту.","Prea multe cereri. Așteptați un minut.","Too many requests. Wait a minute."],
+["Не удалось получить ответ. Попробуйте ещё раз.","Nu s-a primit răspuns. Încercați din nou.","Couldn't get an answer. Try again."],
+["Почему:","De ce:","Why:"],
+["Если не поможет:","Dacă nu ajută:","If it doesn't help:"],
+["Не делать:","De evitat:","Avoid:"],
+["Проверить:","De verificat:","Check:"],
+["Совет по формуле","Recomandare după formulă","Formula-based advice"],
+["Быстрый расчёт без ИИ","Calcul rapid fără AI","Quick calculation without AI"],
+["Расчёты","Calcule","Calculations"],
+["Как изменится толщина стенки при новой длине пояска","Cum se schimbă grosimea peretelui la o nouă lungime a portanței","How the wall thickness changes with a new bearing length"],
+["Как изменится стенка при правке окна или кармана","Cum se schimbă peretele la corecția ferestrei sau a buzunarului","How the wall changes when a port or pocket is corrected"],
+["Разная длина профиля по ручьям: правка и растяжка","Lungimi diferite ale profilului pe cavități: corecție și întindere","Different profile length by cavity: correction and stretch"],
+["Охлаждение (обычное)","Răcire (uzuală)","Cooling (usual)"],
+["Охлаждение","Răcire","Cooling"],
+["Воздух","Aer","Air"],
+["Туман (вода + воздух)","Ceață (apă + aer)","Mist (water + air)"],
+["Вода (спрей)","Apă (spray)","Water spray"],
+["Водяная волна","Val de apă","Water wave"],
+["Без охлаждения","Fără răcire","No cooling"],
+["Интенсивность охлаждения","Intensitate răcire","Cooling intensity"],
+["Макс. растяжка","Întindere max.","Max. stretch"],
+["Допустимая растяжка","Întindere admisă","Allowed stretch"],
+["Растяжка","Întindere","Stretch"],["растяжка","întindere","stretch"],
+["Режим:","Regim:","Settings:"],
+["Разница в длине по ручьям · №","Diferența de lungime pe cavități · nr.","Length difference by cavity · no."],
+["Разница в ручьях","Diferență între cavități","Cavity length difference"],
+["Замерьте длину каждого ручья в один момент (например, на выходе за одно прессование).","Măsurați lungimea fiecărei cavități în același moment (de ex. la ieșire, la aceeași presare).","Measure each cavity's strand length at the same moment (e.g. at the exit, same push)."],
+["Поясок (средний)","Portanță (medie)","Bearing (average)"],
+["Ручей","Cavitatea","Cavity"],
+["длина","lungime","length"],
+["м","m","m"],
+["Введите длину минимум двух ручьёв.","Introduceți lungimea a cel puțin două cavități.","Enter the length of at least two cavities."],
+["Разброс:","Dispersie:","Spread:"],
+["в норме","în normă","OK"],
+["подтормозить: поясок","frânați: portanța","choke: bearing"],
+["подточить: поясок","scurtați: portanța","relieve: bearing"],
+["опережает — подтормозить","avansează — frânați","runs ahead — choke"],
+["отстаёт — ускорить","rămâne în urmă — accelerați","lags — speed up"],
+["перекроет разницу","acoperă diferența de","covers the difference of"],
+["— правка не обязательна, но короткий ручей будет растянут сильнее.","— corecția nu e obligatorie, dar cavitatea scurtă va fi întinsă mai mult.","— correction not required, but the short strand gets stretched more."],
+["Разница","Diferența","Difference"],
+["больше допустимой растяжки","depășește întinderea admisă de","exceeds the allowed stretch of"],
+["— растяжкой не выровнять, нужна правка.","— întinderea nu o egalizează, e nevoie de corecție.","— stretching won't even it out, correction needed."],
+["Ручей длиннее среднего идёт быстрее. Скорость ∝ 1/L пояска, поэтому для выравнивания: L′ = L × длина ручья / средняя длина. Если разброс (макс / мин − 1) больше допустимой растяжки, растяжка не выровняет — нужна правка поясков, окон или карманов ручья. Это приближение — уточняйте по пробам.","Cavitatea mai lungă decât media curge mai repede. Viteza ∝ 1/L a portanței, deci pentru egalizare: L′ = L × lungimea cavității / lungimea medie. Dacă dispersia (max / min − 1) depășește întinderea admisă, întinderea nu egalizează — e nevoie de corecția portanțelor, ferestrelor sau buzunarelor cavității. Este o aproximare — verificați prin probe.","A strand longer than average runs faster. Speed ∝ 1/L of the bearing, so to balance: L′ = L × strand length / average length. If the spread (max / min − 1) exceeds the allowed stretch, stretching won't even it out — correct the bearings, ports or pockets of that cavity. An approximation — verify with trials."],
+["Паспорт каждой матрицы: пробы, дефекты, что исправляли и что помогло","Fișa fiecărei matrițe: probe, defecte, corecții și ce a funcționat","Each die's record: trials, defects, corrections and what worked"],
+["+ Матрица","+ Matriță","+ Die"],
+["матриц в журнале","matrițe în jurnal","dies in log"],
+["на пробе или в корректировке","la probă sau în corecție","on trial or in correction"],
+["проб за 30 дней","probe în 30 de zile","trials in 30 days"],
+["исправлений помогли","corecții reușite","corrections worked"],
+["Поиск: номер, профиль, клиент, пресс","Căutare: număr, profil, client, presă","Search: number, profile, customer, press"],
+["Все","Toate","All"],
+["Подключаюсь к базе…","Conectare la baza de date…","Connecting to database…"],
+["Данные сохраняются в базе завода и видны всей вашей команде.","Datele se salvează în baza fabricii și sunt vizibile întregii echipe.","Data is saved to your plant's database and visible to your whole team."],
+["Не удалось загрузить данные. Проверьте интернет и обновите страницу.","Datele nu s-au putut încărca. Verificați internetul și reîncărcați pagina.","Couldn't load data. Check your connection and reload the page."],
+["Журнал пуст.","Jurnalul este gol.","The log is empty."],
+["Добавьте первую матрицу кнопкой «+ Матрица» вверху.","Adăugați prima matriță cu butonul «+ Matriță» de sus.","Add the first die with the «+ Die» button above."],
+["Ничего не найдено.","Nu s-a găsit nimic.","Nothing found."],
+["профиль не указан","profil nespecificat","profile not set"],
+["пресс","presa","press"],
+["проб:","probe:","trials:"],
+["На пробе","La probă","On trial"],
+["В корректировке","În corecție","In correction"],
+["В работе, годная","În producție, bună","In production, OK"],
+["Списана","Casată","Scrapped"],
+["Волна","Ondulație","Wave"],
+["Перекос / скручивание","Răsucire / torsiune","Twist"],
+["Изгиб (серповидность)","Curbare (săgeată)","Bow / camber"],
+["Разнотолщинность","Grosime neuniformă a pereților","Uneven wall thickness"],
+["Недопрессовка","Umplere incompletă","Underfill"],
+["Размер вне допуска","Cotă în afara toleranței","Dimension out of tolerance"],
+["Задиры / риски","Zgârieturi / linii de matriță","Pick-up / die lines"],
+["Пузыри / расслоение","Bule / exfoliere","Blisters / delamination"],
+["Шов сварки","Linie de sudură","Weld seam"],
+["Поломка / трещина","Rupere / fisură","Breakage / crack"],
+["Другое","Altele","Other"],
+["Подточка пояска (ускорить поток)","Scurtare portanță (accelerează curgerea)","Bearing relief (speed up flow)"],
+["Торможение пояска (замедлить поток)","Frânare pe portanță (încetinește curgerea)","Bearing choke (slow down flow)"],
+["Корректировка входа / карманов","Corecție intrare / buzunare","Entry / pocket correction"],
+["Полировка пояска","Lustruire portanță","Bearing polishing"],
+["Правка / подгибка языка","Îndreptare / corecție limbă","Tongue straightening / adjustment"],
+["Азотирование","Nitrurare","Nitriding"],
+["Замена подкладки","Înlocuire suport (backer)","Backer replacement"],
+["Изменение режима пресса","Modificare regim presă","Press parameter change"],
+["Не помогло","Nu a ajutat","Did not help"],
+["Помогло","A ajutat","Helped"],
+["Частично","Parțial","Partly"],
+["помогло","a ajutat","helped"],
+["из","din","of"],
+["← Все матрицы","← Toate matrițele","← All dies"],
+["Матрица №","Matrița nr.","Die no."],
+["Пресс","Presă","Press"],
+["Сплав","Aliaj","Alloy"],
+["Клиент / заказ","Client / comandă","Customer / order"],
+["Ручьёв","Cavități","Cavities"],
+["Добавлена","Adăugată","Added"],
+["Контейнер Ø","Container Ø","Container Ø"],
+["Площадь профиля","Aria profilului","Profile area"],
+["Скорость плунжера","Viteza pistonului","Ram speed"],
+["Плунжер","Piston","Ram"],
+["T заготовки","T țaglă","Billet temp."],
+["Вес метра (расчёт)","Greutate pe metru (calcul)","Weight per metre (calc.)"],
+["Вытяжка (расчёт)","Raport de extrudare (calcul)","Extrusion ratio (calc.)"],
+["Скорость профиля","Viteza profilului","Profile speed"],
+["кг/м","kg/m","kg/m"],["м/мин","m/min","m/min"],["мм/с","mm/s","mm/s"],["мм²","mm²","mm²"],["см³","cm³","cm³"],["мм","mm","mm"],["МБ","MB","MB"],
+["Статус","Stare","Status"],
+["Изменить матрицу","Editare matriță","Edit die"],
+["Изменить","Editare","Edit"],
+["Участки и баланс потока","Zone și echilibrul curgerii","Sections and flow balance"],
+["Участки · №","Zone · nr.","Sections · no."],
+["Участки","Zone","Sections"],
+["Поясок → толщина стенки · №","Portanță → grosime perete · nr.","Bearing → wall thickness · no."],
+["Поясок → стенка","Portanță → perete","Bearing → wall"],
+["Окно / карман → толщина стенки · №","Fereastră / buzunar → grosime perete · nr.","Port / pocket → wall thickness · no."],
+["Окно / карман → стенка","Fereastră / buzunar → perete","Port / pocket → wall"],
+["Окна / прикамера","Ferestre / precameră","Ports / pre-chamber"],
+["+ Проба","+ Probă","+ Trial"],
+["Совет по коррекции · №","Recomandare de corecție · nr.","Correction advice · no."],
+["Совет по коррекции","Recomandare de corecție","Correction advice"],
+["Что раньше помогало при дефекте","Ce a ajutat anterior la defectul","What helped before with defect"],
+["(по всем матрицам журнала):","(toate matrițele din jurnal):","(all dies in the log):"],
+["Участки не заданы. Нажмите «Участки» и введите толщину стенок и длину поясков — появится расчёт баланса.","Zonele nu sunt definite. Apăsați «Zone» și introduceți grosimea pereților și lungimea portanțelor — va apărea calculul echilibrului.","No sections yet. Tap «Sections» and enter wall thicknesses and bearing lengths to get the balance calculation."],
+["Участок","Zonă","Section"],["участок","zona","section"],
+["Поток","Curgere","Flow"],
+["Рек. L","L rec.","Rec. L"],
+["Поток — расчётная скорость участка относительно среднего (t/L с поправкой на расстояние от центра). Плюс — опережает, минус — отстаёт.","Curgere — viteza calculată a zonei față de medie (t/L, corectat cu distanța de la centru). Plus — avansează, minus — rămâne în urmă.","Flow — calculated section speed relative to the average (t/L corrected for distance from centre). Plus — runs ahead, minus — lags."],
+["Рек. L — рабочий поясок для равной скорости участков: L = k · t · поправка на положение, k =","L rec. — portanța de lucru pentru viteză egală a zonelor: L = k · t · corecție de poziție, k =","Rec. L — working bearing for equal section speed: L = k · t · position factor, k ="],
+["(задано вами)","(setat de dvs.)","(set by you)"],
+["(среднее по матрице)","(media matriței)","(die average)"],
+[", не короче толщины стенки. Δ — на сколько изменить поясок, мм. Это приближение, не симуляция: вход, карманы, языки и тормоза не учитываются.",", nu mai scurtă decât peretele. Δ — cu cât se modifică portanța, mm. Este o aproximare, nu o simulare: intrarea, buzunarele, limbile și frânele nu sunt luate în calcul.",", never shorter than the wall. Δ — how much to change the bearing, mm. An approximation, not a simulation: entry, pockets, tongues and chokes are not included."],
+["Окна подачи и прикамера","Ferestre de alimentare și precameră","Feed ports and pre-chamber"],
+["Окна и прикамера не заданы. Нажмите «Окна / прикамера» и введите площади.","Ferestrele și precamera nu sunt definite. Apăsați «Ferestre / precameră» și introduceți ariile.","No ports or pre-chamber yet. Tap «Ports / pre-chamber» and enter the areas."],
+["Окна и прикамера · №","Ferestre și precameră · nr.","Ports and pre-chamber · no."],
+["Окно подачи","Fereastră de alimentare","Feed port"],
+["Окно из паспорта","Fereastră din fișă","Port from record"],
+["Окно","Fereastră","Port"],
+["Площадь окна сейчас","Aria ferestrei acum","Port area now"],
+["Площадь кармана сейчас","Aria buzunarului acum","Pocket area now"],
+["Площадь окна","Aria ferestrei","Port area"],
+["Площадь сейчас","Aria acum","Area now"],
+["Площадь новая","Aria nouă","New area"],
+["Сумма всех окон","Suma tuturor ferestrelor","Total of all ports"],
+["Площадь","Arie","Area"],
+["Доля","Pondere","Share"],
+["Питает","Alimentează","Feeds"],
+["Нужная доля","Pondere necesară","Required share"],
+["Рек. площадь окна — чтобы каждое окно подавало металл пропорционально площади участка профиля, который оно питает. Окна дальше от центра на практике делают немного больше. Нормы отношений задаёт ваш опыт — это расчёт, не симуляция.","Aria rec. a ferestrei — astfel încât fiecare fereastră să alimenteze metal proporțional cu aria zonei de profil pe care o alimentează. În practică, ferestrele mai depărtate de centru se fac puțin mai mari. Normele rapoartelor le stabilește experiența dvs. — este un calcul, nu o simulare.","Rec. port area — so each port feeds metal in proportion to the profile section area it supplies. In practice, ports farther from the centre are made slightly larger. Ratio norms come from your experience — this is a calculation, not a simulation."],
+["Рек. площадь","Arie rec.","Rec. area"],
+["Сумма окон","Suma ferestrelor","Total port area"],
+["Вытяжка на окнах (контейнер / окна)","Raport de extrudare pe ferestre (container / ferestre)","Ratio at ports (container / ports)"],
+["Окна от площади контейнера","Ferestre din aria containerului","Ports as share of container"],
+["Окна / профиль","Ferestre / profil","Ports / profile"],
+["Площадь прикамеры","Aria precamerei","Pre-chamber area"],
+["Глубина прикамеры","Adâncimea precamerei","Pre-chamber depth"],
+["Объём прикамеры","Volumul precamerei","Pre-chamber volume"],
+["Прикамера / профиль","Precameră / profil","Pre-chamber / profile"],
+["Вытяжка на прикамере","Raport de extrudare pe precameră","Ratio at pre-chamber"],
+["Прикамера: площадь","Precameră: arie","Pre-chamber: area"],
+["Прикамера: глубина","Precameră: adâncime","Pre-chamber: depth"],
+["Для каждого окна подачи: его площадь и площадь участка профиля, который оно питает, — в мм². Пустые строки не сохраняются.","Pentru fiecare fereastră: aria ei și aria zonei de profil pe care o alimentează — în mm². Rândurile goale nu se salvează.","For each feed port: its area and the area of the profile section it feeds — in mm². Empty rows are not saved."],
+["напр. окно 1","ex. fereastra 1","e.g. port 1"],
+["Журнал проб","Jurnal probe","Trial log"],
+["Проба · матрица №","Probă · matrița nr.","Trial · die no."],
+["Проба","Proba","Trial"],
+["без дефектов","fără defecte","no defects"],
+["видео","video","video"],
+["Причина (как вы её видите)","Cauza (după părerea dvs.)","Cause (as you see it)"],
+["Причина:","Cauză:","Cause:"],
+["Исправление:","Corecție:","Correction:"],
+["Результат:","Rezultat:","Result:"],
+["Предложение / план (что делать дальше)","Propunere / plan (pașii următori)","Proposal / plan (next steps)"],
+["Предложение / план:","Propunere / plan:","Proposal / plan:"],
+["+ Фото / видео","+ Foto / video","+ Photo / video"],
+["Удалить пробу","Șterge proba","Delete trial"],
+["Открыть фото","Deschide foto","Open photo"],
+["Фото пробы","Foto probă","Trial photo"],
+["Проб пока нет. Нажмите «+ Проба», чтобы записать первую.","Încă nu sunt probe. Apăsați «+ Probă» pentru a o înregistra pe prima.","No trials yet. Tap «+ Trial» to record the first one."],
+["Удалить матрицу","Șterge matrița","Delete die"],
+["и все её пробы?","și toate probele ei?","and all its trials?"],
+["Удалить эту пробу?","Ștergeți această probă?","Delete this trial?"],
+["Это действие нельзя отменить.","Această acțiune nu poate fi anulată.","This cannot be undone."],
+["Удалить","Șterge","Delete"],
+["Отменить","Anulează","Cancel"],
+["Отмена","Anulare","Cancel"],
+["Сохранить","Salvare","Save"],
+["Сохраняю…","Se salvează…","Saving…"],
+["Закрыть","Închide","Close"],
+["Файл больше 50 МБ — укоротите видео.","Fișierul depășește 50 MB — scurtați videoclipul.","File is over 50 MB — trim the video."],
+["Не удалось сохранить. Проверьте интернет и попробуйте ещё раз.","Salvarea a eșuat. Verificați internetul și încercați din nou.","Could not save. Check your connection and try again."],
+["Новая матрица","Matriță nouă","New die"],
+["Номер матрицы *","Număr matriță *","Die number *"],
+["Профиль (артикул, название)","Profil (cod, denumire)","Profile (code, name)"],
+["Заметки","Note","Notes"],
+["Дата","Data","Date"],
+["Дефект","Defect","Defect"],
+["Без дефектов — профиль годный","Fără defecte — profil bun","No defects — profile OK"],
+["— весь профиль —","— tot profilul —","— whole profile —"],
+["Например: левая стенка опережает","De ex.: peretele stâng avansează","E.g. left wall runs ahead"],
+["Что исправляли","Ce s-a corectat","What was corrected"],
+["— не исправляли —","— fără corecție —","— no correction —"],
+["На сколько, мм (+ удлинить, − подточить)","Cât, mm (+ lungire, − scurtare)","How much, mm (+ lengthen, − relieve)"],
+["Подробности исправления","Detalii corecție","Correction details"],
+["Где именно, как","Unde exact, cum","Where exactly, how"],
+["Результат","Rezultat","Result"],
+["Ещё неизвестно","Încă necunoscut","Not known yet"],
+["Фото и видео профиля / пояска — можно несколько","Foto și video ale profilului / portanței — se pot alege mai multe","Photos and videos of profile / bearing — several allowed"],
+["Добавить фото / видео к пробе","Adăugați foto / video la probă","Add photo / video to trial"],
+["Файлы — можно выбрать сразу несколько","Fișiere — se pot alege mai multe","Files — you can pick several"],
+["Толщина стенки t и длина пояска L — в мм. Расстояние от центра матрицы — по желанию. Пустые строки не сохраняются.","Grosimea peretelui t și lungimea portanței L — în mm. Distanța de la centrul matriței — opțional. Rândurile goale nu se salvează.","Wall thickness t and bearing length L — in mm. Distance from die centre — optional. Empty rows are not saved."],
+["Базовое отношение L/t (пусто — среднее по матрице)","Raport de bază L/t (gol — media matriței)","Base L/t ratio (empty — die average)"],
+["от центра","de la centru","from centre"],["От центра","De la centru","From centre"],
+["напр. левая полка","ex. aripa stângă","e.g. left flange"],
+["Толщина","Grosime","Thickness"],
+["Поясок сейчас","Portanța acum","Bearing now"],
+["Поясок новый","Portanță nouă","New bearing"],
+["Поясок","Portanță","Bearing"],
+["Что происходит на участке","Ce se întâmplă în zonă","What happens in the section"],
+["Опережает — идёт быстрее","Avansează — curge mai repede","Runs ahead — faster"],
+["Отстаёт — идёт медленнее","Rămâne în urmă — curge mai încet","Lags — slower"],
+["Насколько сильно","Cât de puternic","How strong"],
+["Слабо","Slab","Slight"],["Средне","Mediu","Moderate"],["Сильно","Puternic","Strong"],
+["участки не заданы","zonele nu sunt definite","no sections"],
+["Без участков совет будет только по истории журнала. Лучше сначала заполнить «Участки».","Fără zone, recomandarea se bazează doar pe istoricul jurnalului. Completați mai întâi «Zone».","Without sections the advice uses only the log history. Better fill in «Sections» first."],
+["Получить совет","Obține recomandarea","Get advice"],
+["Совет · №","Recomandare · nr.","Advice · no."],
+["Замедлить «","Încetiniți «","Slow down «"],
+["»: удлинить / подтормозить поясок на","»: lungiți / frânați portanța cu","»: lengthen / choke the bearing by"],
+["Ускорить «","Accelerați «","Speed up «"],
+["»: подточить поясок на","»: scurtați portanța cu","»: relieve the bearing by"],
+["Поясок получится короче толщины стенки — лучше ускорить через вход / карман.","Portanța ar ieși mai scurtă decât peretele — mai bine accelerați prin intrare / buzunar.","The bearing would be shorter than the wall — better speed up via entry / pocket."],
+["Поясок получится короче стенки — лучше ускорить через вход / карман.","Portanța ar ieși mai scurtă decât peretele — mai bine accelerați prin intrare / buzunar.","The bearing would be shorter than the wall — better speed up via entry / pocket."],
+["Альтернатива:","Alternativă:","Alternative:"],
+["подточить отстающий участок «","scurtați portanța zonei care rămâne în urmă «","relieve the lagging section «"],
+["подтормозить опережающий участок «","frânați zona care avansează «","choke the leading section «"],
+["» на","» cu","» by"],
+["Расчёт подтверждает: по геометрии участок идёт на","Calculul confirmă: după geometrie zona curge cu","The calculation confirms: by geometry the section runs at"],
+["% относительно среднего.","% față de medie.","% relative to the average."],
+["По геометрии участок сбалансирован (","După geometrie zona este echilibrată (","By geometry the section is balanced ("],
+["). Причина, скорее всего, во входе / карманах, температуре или износе — проверьте и их.","). Cauza este probabil la intrare / buzunare, temperatură sau uzură — verificați-le.","). The cause is likely entry / pockets, temperature or wear — check them too."],
+["Расчёт показывает обратное (","Calculul arată invers (","The calculation shows the opposite ("],
+["). Проверьте данные участков и износ пояска.","). Verificați datele zonelor și uzura portanței.","). Check section data and bearing wear."],
+["Похожие случаи (дефект «","Cazuri similare (defect «","Similar cases (defect «"],
+["средняя правка","corecție medie","average correction"],
+["Похожих записей в журнале пока нет — совет только по расчёту.","Încă nu există cazuri similare în jurnal — recomandarea se bazează doar pe calcul.","No similar records in the log yet — advice is based on calculation only."],
+["Для расчёта нужны участки матрицы.","Pentru calcul sunt necesare zonele matriței.","The calculation needs the die sections."],
+["Уверенность:","Încredere:","Confidence:"],
+["Это расчётная подсказка, а не симуляция. Решение принимает корректировщик.","Este o indicație de calcul, nu o simulare. Decizia aparține corectorului.","This is a calculated hint, not a simulation. The die corrector decides."],
+["Записать как пробу","Înregistrează ca probă","Save as trial"],
+["— ввести вручную —","— introducere manuală —","— enter manually —"],
+["Стенка по чертежу","Perete conform desenului","Wall per drawing"],
+["Стенка замер","Perete măsurat","Measured wall"],
+["Для стенки по чертежу","Pentru peretele din desen de","For the drawing wall of"],
+["поясок нужен ≈","portanța necesară ≈","the bearing needed is ≈"],
+["При пояске","La portanța de","With a bearing of"],
+["стенка станет ≈","peretele va fi ≈","the wall becomes ≈"],
+["к замеру","față de măsurare","vs measured"],
+["к чертежу","față de desen","vs drawing"],
+["Введите стенку по чертежу, замер и текущий поясок. Добавьте новый поясок, чтобы увидеть результат.","Introduceți peretele din desen, măsurătoarea și portanța actuală. Adăugați portanța nouă pentru a vedea rezultatul.","Enter drawing wall, measured wall and current bearing. Add the new bearing to see the result."],
+["Формулы (по сохранению объёма: отстающий участок вытягивается и стенка тоньше, опережающий — толще):","Formule (conservarea volumului: zona care rămâne în urmă se întinde și peretele e mai subțire, cea care avansează — mai gros):","Formulas (volume conservation: a lagging section is stretched and the wall gets thinner, a leading one gets thicker):"],
+["Стенка после правки: t′ ≈ tзамер × L / L′ (с поправкой на долю участка, если выбран участок).","Perete după corecție: t′ ≈ tmăs × L / L′ (corectat cu ponderea zonei, dacă e aleasă o zonă).","Wall after correction: t′ ≈ tmeas × L / L′ (corrected for section share if a section is selected)."],
+["Нужный поясок: L′ = L × tзамер / tчертёж.","Portanța necesară: L′ = L × tmăs / tdesen.","Required bearing: L′ = L × tmeas / tdrawing."],
+["Не учитывает смещение иглы / языка, прогиб матрицы и износ — если стенка из допуска по этим причинам, поясок не поможет.","Nu ia în calcul deplasarea dornului / limbii, încovoierea matriței și uzura — dacă peretele e în afara toleranței din aceste cauze, portanța nu ajută.","Does not include mandrel / tongue shift, die deflection or wear — if the wall is off for those reasons, the bearing won't fix it."],
+["Что меняем","Ce modificăm","What we change"],
+["Карман","Buzunar","Pocket"],
+["Коэф. влияния","Coef. de influență","Influence factor"],
+["При площади","La aria de","With an area of"],
+["площадь нужна ≈","aria necesară ≈","the area needed is ≈"],
+["Одним этим","Doar cu această","With this"],
+["окном","fereastră","port alone"],["карманом","buzunar","pocket alone"],
+["до чертежа не дотянуть — нужна правка пояска или соседних окон.","nu se ajunge la desen — e nevoie de corecția portanței sau a ferestrelor vecine.","you can't reach the drawing — the bearing or neighbouring ports need correcting."],
+["Введите стенку по чертежу, замер и текущую площадь. Добавьте новую площадь, чтобы увидеть результат.","Introduceți peretele din desen, măsurătoarea și aria actuală. Adăugați aria nouă pentru a vedea rezultatul.","Enter drawing wall, measured wall and current area. Add the new area to see the result."],
+["Принцип: больше площадь подачи → участок идёт быстрее → стенка толще.","Principiu: arie de alimentare mai mare → zona curge mai repede → perete mai gros.","Principle: more feed area → section runs faster → thicker wall."],
+["Окно: t′ ≈ tзамер × [r / (1 + (r−1)·A/ΣA)]^k, где r = A′/A — учитывает, что остальные окна получают меньше металла.","Fereastră: t′ ≈ tmăs × [r / (1 + (r−1)·A/ΣA)]^k, unde r = A′/A — ține cont că celelalte ferestre primesc mai puțin metal.","Port: t′ ≈ tmeas × [r / (1 + (r−1)·A/ΣA)]^k, where r = A′/A — accounts for the other ports getting less metal."],
+["Карман: t′ ≈ tзамер × (A′/A)^k. Площадь кармана над участком = ширина × глубина.","Buzunar: t′ ≈ tmăs × (A′/A)^k. Aria buzunarului peste zonă = lățime × adâncime.","Pocket: t′ ≈ tmeas × (A′/A)^k. Pocket area over the section = width × depth."],
+["k — коэффициент влияния: для окна начально 1, для кармана 0,5 (поясок всё равно тормозит). Подгоняйте k по своим пробам — так результат станет ближе к точному. Смещение иглы, прогиб и износ не учитываются.","k — coeficient de influență: inițial 1 pentru fereastră, 0,5 pentru buzunar (portanța tot frânează). Ajustați k după probele dvs. — astfel rezultatul se apropie de cel real. Deplasarea dornului, încovoierea și uzura nu sunt luate în calcul.","k — influence factor: initially 1 for a port, 0.5 for a pocket (the bearing still chokes). Tune k from your trials — that brings the result closer to reality. Mandrel shift, deflection and wear are not included."],
+["Загрузка…","Se încarcă…","Loading…"],
+["Войдите, чтобы открыть журнал матриц вашего завода.","Autentificați-vă pentru a deschide jurnalul de matrițe al fabricii dvs.","Sign in to open your plant's die log."],
+["Войти через Google","Conectare cu Google","Sign in with Google"],
+["Данные каждого завода закрыты от других заводов.","Datele fiecărei fabrici sunt închise față de celelalte fabrici.","Each plant's data is private from other plants."],
+["Не удалось войти. Попробуйте ещё раз.","Autentificarea a eșuat. Încercați din nou.","Sign-in failed. Try again."],
+["Политика конфиденциальности","Politica de confidențialitate","Privacy Policy"],
+["Условия использования","Termeni de utilizare","Terms of Service"],
+["Создайте свой завод","Creați fabrica dvs.","Create your plant"],
+["Вы станете администратором и сможете пригласить коллег.","Veți deveni administrator și veți putea invita colegi.","You'll be the admin and can invite colleagues."],
+["Название завода","Numele fabricii","Plant name"],
+["Создать завод","Creează fabrica","Create plant"],
+["Не удалось создать завод. Попробуйте ещё раз.","Fabrica nu a putut fi creată. Încercați din nou.","Couldn't create the plant. Try again."],
+["Если вас пригласили в существующий завод, попросите администратора добавить вашу почту","Dacă ați fost invitat într-o fabrică existentă, cereți administratorului să adauge adresa dvs.","If you were invited to an existing plant, ask its admin to add your email"],
+[", и обновите страницу.",", apoi reîncărcați pagina.",", then reload the page."],
+["Обновить","Reîncarcă","Reload"],
+["Выйти","Deconectare","Sign out"],
+["Завод:","Fabrica:","Plant:"],
+["Вы вошли как","Conectat ca","Signed in as"],
+["Команда","Echipa","Team"],
+["администратор","administrator","admin"],
+["участник","membru","member"],
+["приглашён","invitat","invited"],
+["Убрать","Elimină","Remove"],
+["Пригласить по почте Google","Invitați după adresa Google","Invite by Google email"],
+["Пригласить","Invită","Invite"],
+["Человек войдёт через Google с этой почтой и сразу попадёт в ваш завод. Другие заводы ваши данные не видят.","Persoana se conectează cu Google la această adresă și intră direct în fabrica dvs. Alte fabrici nu vă văd datele.","They sign in with Google using this email and land straight in your plant. Other plants can't see your data."],
+["Другие заводы","Alte fabrici","Other plants"],
+["Не удалось пригласить. Попробуйте ещё раз.","Invitația a eșuat. Încercați din nou.","Couldn't send the invite. Try again."],
+["Завод","Fabrica","Plant"]
+];
+const CY=/[А-Яа-яЁё]/;
+const DICT=L10N.map(([ru,ro,en])=>({re:new RegExp((CY.test(ru[0])?'(^|[^А-Яа-яЁё])':'()')+ru.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(CY.test(ru[ru.length-1])?'(?![А-Яа-яЁё])':''),'g'),ro,en,n:ru.length})).sort((a,b)=>b.n-a.n);
+let lang='ru';
+const tr=s=>{if(lang==='ru')return s;for(const d of DICT){if(!CY.test(s))break;s=s.replace(d.re,(m,p)=>p+d[lang])}return s};
+const SKIP='script,style,textarea,.raw';
+function trNode(n){
+  if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;const src=n.__ru!==undefined?n.__ru:n.nodeValue;if(!CY.test(src))return;n.__ru=src;const out=tr(src);if(n.nodeValue!==out)n.nodeValue=out;return}
+  if(n.nodeType!==1||n.closest('script,style,.raw'))return;
+  for(const a of ['placeholder','aria-label','alt','title']){if(!n.hasAttribute(a))continue;const k='__ru_'+a,src=n[k]!==undefined?n[k]:n.getAttribute(a);if(!CY.test(src))continue;n[k]=src;const out=tr(src);if(n.getAttribute(a)!==out)n.setAttribute(a,out)}
+}
+function trTree(r){trNode(r);if(r.nodeType!==1)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())trNode(n)}
+const langBox=document.querySelector('.lang');
+function setLang(l,save){lang=l;document.documentElement.lang=l;langBox.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===l)));document.title='Corrector';if(save){try{localStorage.setItem('dieLang',l)}catch(e){}}trTree(document.body)}
+function autoLang(){try{const s=localStorage.getItem('dieLang');if(s)return s}catch(e){}const ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];for(const x of ls){const c=String(x).slice(0,2).toLowerCase();if(c==='ru'||c==='uk'||c==='be')return'ru';if(c==='ro'||c==='mo')return'ro';if(c==='en')return'en'}return'en'}
+langBox.onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(b.dataset.lang,true)};
+const langObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(trTree);else trNode(m.target)}});
+langObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','alt','title']});
+
+/* sign-in gate */
+const links=`<p class="links"><a href="/privacy">Политика конфиденциальности</a> · <a href="/terms">Условия использования</a></p>`;
+function gate(kind){
+  $('#main').hidden=true;$('#addDie').hidden=true;$('#plantBtn').hidden=true;$('#gate').hidden=false;
+  if(kind==='login'){
+    $('#gate').innerHTML=`<div class="gate"><h2>Corrector</h2><p>Войдите, чтобы открыть журнал матриц вашего завода.</p><button class="gbtn" id="gIn">Войти через Google</button><p class="note">Данные каждого завода закрыты от других заводов.</p><div class="err" id="gErr"></div>${links}</div>`;
+    $('#gIn').onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/app/',queryParams:{prompt:'select_account'}}});if(error)$('#gErr').textContent='Не удалось войти. Попробуйте ещё раз.'};
+  }else if(kind==='create'){
+    $('#gate').innerHTML=`<div class="gate"><h2>Создайте свой завод</h2><p>Вы станете администратором и сможете пригласить коллег.</p><form id="cF"><label for="pn">Название завода</label><input id="pn" required maxlength="80"><button class="pri" type="submit" style="width:100%">Создать завод</button></form><div class="err" id="gErr"></div><p class="note">Если вас пригласили в существующий завод, попросите администратора добавить вашу почту <span class="raw">${esc(user.email)}</span>, и обновите страницу.</p><div class="acts"><button id="gOut">Выйти</button></div>${links}</div>`;
+    $('#gOut').onclick=async()=>{await sb.auth.signOut();location.reload()};
+    $('#cF').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('[type=submit]');b.disabled=true;
+      const{data,error}=await sb.rpc('create_plant',{plant_name:$('#pn').value.trim()});
+      if(error){$('#gErr').textContent='Не удалось создать завод. Попробуйте ещё раз.';b.disabled=false;return}
+      try{localStorage.setItem('plant',data)}catch(e){}boot()};
+  }else{
+    $('#gate').innerHTML=`<div class="gate"><h2>Corrector</h2><p>Не удалось загрузить данные. Проверьте интернет и обновите страницу.</p><div class="acts"><button id="gOut">Выйти</button><button class="pri" id="gRe">Обновить</button></div></div>`;
+    $('#gOut').onclick=async()=>{await sb.auth.signOut();location.reload()};$('#gRe').onclick=()=>location.reload();
+  }
+}
+async function boot(){
+  let session=null;try{({data:{session}}=await sb.auth.getSession())}catch(e){}
+  if(location.search.includes('code=')||location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);
+  if(!session){gate('login');return}
+  user=session.user;
+  try{await sb.rpc('accept_invites')}catch(e){}
+  const{data:m,error}=await sb.from('members').select('plant_id,role,plants(name)').eq('user_id',user.id);
+  if(error){gate('error');return}
+  memberships=m||[];
+  if(!memberships.length){gate('create');return}
+  let pick=null;try{pick=localStorage.getItem('plant')}catch(e){}
+  const row=memberships.find(x=>x.plant_id===pick)||memberships[0];
+  plant=row.plant_id;role=row.role;plantName=row.plants?.name||'';
+  $('#gate').hidden=true;$('#main').hidden=false;$('#addDie').hidden=false;
+  const pb=$('#plantBtn');pb.hidden=false;pb.innerHTML=`<span class="raw">${esc(plantName||'—')}</span> ▾`;
+  try{await loadAll();$('#conn').textContent='Данные сохраняются в базе завода и видны всей вашей команде.'}
+  catch(e){console.error(e);$('#conn').textContent='Не удалось загрузить данные. Проверьте интернет и обновите страницу.'}
+  let tmr;const re=()=>{clearTimeout(tmr);tmr=setTimeout(()=>loadAll().catch(()=>{}),400)};
+  sb.channel('plant-'+plant)
+    .on('postgres_changes',{event:'*',schema:'public',table:'dies',filter:'plant_id=eq.'+plant},re)
+    .on('postgres_changes',{event:'*',schema:'public',table:'trials',filter:'plant_id=eq.'+plant},re)
+    .subscribe();
+}
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&user)location.reload()});
+show();
+setLang(autoLang(),false);
+boot();
+}
+</script>
+</body>
+</html>
