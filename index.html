@@ -47,6 +47,15 @@ h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:0 0 12px;font-weight:
 .card .n{width:38px;height:38px;border-radius:10px;background:#fff1e8;color:var(--hot);display:grid;place-items:center;font-weight:900;margin-bottom:12px}
 .card h3{margin:0 0 6px;font-size:19px}
 .card p{margin:0;color:var(--mut);font-size:16px}
+.card ul{margin:0;padding-left:18px;color:var(--mut);font-size:16px}
+.card li{margin:2px 0}
+.dx{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--hot);border-radius:16px;padding:8px 24px;max-width:820px}
+.dx>div{display:grid;grid-template-columns:170px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.dx>div:last-child{border-bottom:0}
+.dx b{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--hot)}
+.dx p,.dx ul{margin:0;font-size:17px}
+.dx ul{padding-left:18px}
+@media(max-width:620px){.dx>div{grid-template-columns:1fr;gap:4px}}
 .steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .step{border-top:4px solid var(--hot);padding-top:14px}
 .step b{display:block;font-size:18px;margin-bottom:4px}
@@ -94,15 +103,26 @@ footer .w{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 </div>
 
 <section id="what"><div class="w">
-  <h2 data-t="whatH">Built for the die corrector at the press</h2>
+  <h2 data-t="whatH">Extrusion die analysis &amp; correction expert</h2>
   <p class="lead" data-t="whatL">Not another spreadsheet. Corrector speaks the language of bearings, ports, pockets and strands — and keeps the knowledge in the plant when people change shifts.</p>
   <div class="cards">
-    <div class="card"><div class="n">1</div><h3 data-t="c1h">Die passport</h3><p data-t="c1p">Press, alloy, container, profile area, cavities, cooling, stretch — and the full trial history with photos and videos.</p></div>
-    <div class="card"><div class="n">2</div><h3 data-t="c2h">Flow-balance calculations</h3><p data-t="c2p">Enter wall thickness and bearing length per section and see which part runs ahead, the recommended bearing, port and pocket effects, and strand-length differences.</p></div>
-    <div class="card"><div class="n">3</div><h3 data-t="c3h">AI correction advisor</h3><p data-t="c3p">Describe the defect in your own words, add a photo, and get one concrete correction: where, how much, why, and what to check if it doesn't help.</p></div>
-    <div class="card"><div class="n">4</div><h3 data-t="c4h">Learns from your plant</h3><p data-t="c4p">Every trial adds to the plant's memory: what helped for each defect, how often, and by how many millimetres.</p></div>
-    <div class="card"><div class="n">5</div><h3 data-t="c5h">The whole team</h3><p data-t="c5p">Invite colleagues by Google email. Everyone sees the same dies and trials on phone, tablet or PC, live.</p></div>
-    <div class="card"><div class="n">6</div><h3 data-t="c6h">Russian, Romanian, English</h3><p data-t="c6p">Switch language in one tap — the advisor answers in the language you choose.</p></div>
+    <div class="card"><div class="n">1</div><h3 data-t="c1h">Die geometry analysis</h3><ul data-t="c1p"><li>Bearings</li><li>Wall thickness</li><li>Welding chambers and pre-chambers</li><li>Bridges, tongues, pockets</li></ul></div>
+    <div class="card"><div class="n">2</div><h3 data-t="c2h">Flow-balance calculation</h3><ul data-t="c2p"><li>Finding leading and lagging zones</li><li>Recommended bearing length</li><li>Comparing metal exit speeds</li><li>Effect of ports and pockets</li></ul></div>
+    <div class="card"><div class="n">3</div><h3 data-t="c3h">Defect diagnosis</h3><ul data-t="c3p"><li>Profile dimension differences</li><li>Longitudinal lines</li><li>Twisting</li><li>Uneven metal flow</li><li>Profile deformation</li></ul></div>
+    <div class="card"><div class="n">4</div><h3 data-t="c4h">Process parameters</h3><ul data-t="c4p"><li>Billet temperature</li><li>Die temperature</li><li>Extrusion speed</li><li>Alloys 6060, 6063, 6082</li><li>Effect of cooling</li></ul></div>
+    <div class="card"><div class="n">5</div><h3 data-t="c5h">Correction assistant</h3><ul data-t="c5p"><li>Where to remove metal</li><li>How much to remove</li><li>Why exactly there</li><li>What to check after the next trial</li></ul></div>
+    <div class="card"><div class="n">6</div><h3 data-t="c6h">Trial history</h3><ul data-t="c6p"><li>Saving extrusion results</li><li>Comparing corrections</li><li>Analysing recurring defects</li><li>Building up production experience</li></ul></div>
+  </div>
+</div></section>
+
+<section id="dx" style="padding-top:0"><div class="w">
+  <h2 data-t="dxH">What a diagnosis result looks like</h2>
+  <p class="lead" data-t="dxL">Example:</p>
+  <div class="dx">
+    <div><b data-t="dx1h">Defect</b><p data-t="dx1p">One zone of the profile exits slower than the rest.</p></div>
+    <div><b data-t="dx2h">Diagnosis</b><p data-t="dx2p">Possible flow resistance in that zone.</p></div>
+    <div><b data-t="dx3h">What to check</b><ul data-t="dx3p"><li>Bearing length</li><li>Wall thickness</li><li>Pre-chamber geometry</li><li>Temperature distribution</li></ul></div>
+    <div><b data-t="dx4h">Correction</b><p data-t="dx4p">The system proposes a specific zone and amount of change only after analysing the drawing and the input parameters.</p></div>
   </div>
 </div></section>
 
@@ -137,27 +157,27 @@ footer .w{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 <script>
 const T={
 ru:{open:"Открыть Corrector",h1:"Каждая коррекция матрицы — <em>в памяти</em>.",sub:"Журнал матриц и советник по коррекции для заводов алюминиевого прессования. Записывайте пробы, смотрите баланс потока и получайте следующую правку — на основе опыта вашего же завода.",start:"Войти через Google",how:"Как это работает",demoTag:"В корректировке",demoDie:"Матрица № A-101 · баланс потока",s1:"Левая полка",s2:"Правая полка",s3:"Стенка",demoAdv:"Замедлить правую полку: удлинить поясок на",
-whatH:"Сделано для корректировщика у пресса",whatL:"Не очередная таблица. Corrector говорит на языке поясков, окон, карманов и ручьёв — и сохраняет опыт на заводе, когда меняются смены и люди.",
-c1h:"Паспорт матрицы",c1p:"Пресс, сплав, контейнер, площадь профиля, ручьи, охлаждение, растяжка — и вся история проб с фото и видео.",
-c2h:"Расчёт баланса потока",c2p:"Введите толщину стенки и длину пояска по участкам — и увидите, какой участок опережает, рекомендуемый поясок, влияние окон и карманов, разницу по ручьям.",
-c3h:"ИИ-советник по коррекции",c3p:"Опишите дефект своими словами, приложите фото — и получите одно конкретное решение: где, на сколько, почему и что проверить, если не поможет.",
-c4h:"Учится на вашем заводе",c4p:"Каждая проба пополняет память завода: что помогало при каждом дефекте, как часто и на сколько миллиметров.",
-c5h:"Вся команда",c5p:"Приглашайте коллег по почте Google. Все видят одни и те же матрицы и пробы — на телефоне, планшете или ПК, сразу.",
-c6h:"Русский, румынский, английский",c6p:"Язык переключается одним касанием — советник отвечает на выбранном языке.",
+whatH:"Эксперт по анализу и коррекции экструзионных матриц",whatL:"Не очередная таблица. Corrector говорит на языке поясков, окон, карманов и ручьёв — и сохраняет опыт на заводе, когда меняются смены и люди.",
+c1h:"Анализ геометрии матрицы",c1p:"<li>Рабочие пояски</li><li>Толщина стенок</li><li>Камеры и предкамеры</li><li>Мосты, язычки, карманы</li>",
+c2h:"Расчёт баланса потоков",c2p:"<li>Определение опережающих и отстающих зон</li><li>Расчёт рекомендуемой опорной длины</li><li>Сравнение скоростей выхода металла</li><li>Влияние окон и ниш</li>",
+c3h:"Диагностика дефектов",c3p:"<li>Разница размеров профиля</li><li>Продольные линии</li><li>Скручивание</li><li>Неравномерный выход металла</li><li>Деформация профиля</li>",
+c4h:"Технологические параметры",c4p:"<li>Температура заготовки</li><li>Температура матрицы</li><li>Скорость прессования</li><li>Сплав 6060, 6063, 6082</li><li>Влияние охлаждения</li>",
+c5h:"Помощник по коррекции",c5p:"<li>Где снимать металл</li><li>Сколько снимать</li><li>Почему именно там</li><li>Что проверить после следующей пробы</li>",
+c6h:"История испытаний",c6p:"<li>Сохранение результатов прессования</li><li>Сравнение коррекций</li><li>Анализ повторяющихся дефектов</li><li>Накопление производственного опыта</li>",
 howH:"Как это работает",howL:"Готово за две минуты. Ничего не нужно устанавливать.",st1h:"Войдите через Google",st1p:"Без новых паролей.",st2h:"Создайте свой завод",st2p:"Вы станете администратором и пригласите команду.",st3h:"Добавляйте матрицы и пробы",st3p:"Дефект, причина, исправление, результат, фото.",st4h:"Получайте следующую правку",st4p:"Из расчётов, вашей истории и ИИ-советника.",
 trH:"Данные вашего завода остаются вашими",t1h:"Отдельно для каждого завода",t1p:"Правила базы данных гарантируют: один завод никогда не увидит матрицы и пробы другого.",t2h:"Хранение в ЕС",t2p:"Франкфурт, Германия. Права GDPR на доступ, выгрузку и удаление.",t3h:"Без рекламы и продажи данных",t3p:"Производственные данные используются только для работы вашего завода.",
-ctaH:"Попробуйте Corrector на следующей матрице",ctaL:"Войдите, создайте свой завод и запишите первую пробу уже сегодня. Вопросы или показ для вашего завода: senior.corrector@gmail.com",priv:"Политика конфиденциальности",terms:"Условия использования"},
+ctaH:"Попробуйте Corrector на следующей матрице",ctaL:"Войдите, создайте свой завод и запишите первую пробу уже сегодня. Вопросы или показ для вашего завода: senior.corrector@gmail.com",priv:"Политика конфиденциальности",terms:"Условия использования",dxH:"Как выглядит результат диагностики",dxL:"Например:",dx1h:"Дефект",dx1p:"Одна зона профиля выходит медленнее остальных.",dx2h:"Диагноз",dx2p:"Возможное сопротивление потоку в соответствующей зоне.",dx3h:"Что проверить",dx3p:"<li>Длину рабочего пояска</li><li>Толщину стенки</li><li>Геометрию предкамеры</li><li>Температурное распределение</li>",dx4h:"Коррекция",dx4p:"Система предложит конкретную зону и величину изменения только после анализа чертежа и исходных параметров."},
 ro:{open:"Deschide Corrector",h1:"Fiecare corecție de matriță, <em>memorată</em>.",sub:"Jurnal de matrițe și consilier de corecție pentru fabricile de extrudare a aluminiului. Înregistrați probele, vedeți echilibrul curgerii și primiți următoarea corecție — pe baza experienței propriei fabrici.",start:"Conectare cu Google",how:"Cum funcționează",demoTag:"În corecție",demoDie:"Matrița nr. A-101 · echilibrul curgerii",s1:"Aripa stângă",s2:"Aripa dreaptă",s3:"Perete",demoAdv:"Încetiniți aripa dreaptă: lungiți portanța cu",
-whatH:"Făcut pentru corectorul de la presă",whatL:"Nu încă un tabel. Corrector vorbește limbajul portanțelor, ferestrelor, buzunarelor și cavităților — și păstrează experiența în fabrică atunci când se schimbă turele și oamenii.",
-c1h:"Fișa matriței",c1p:"Presă, aliaj, container, aria profilului, cavități, răcire, întindere — și tot istoricul probelor cu foto și video.",
-c2h:"Calculul echilibrului curgerii",c2p:"Introduceți grosimea peretelui și lungimea portanței pe zone și vedeți ce zonă avansează, portanța recomandată, efectul ferestrelor și buzunarelor, diferența între cavități.",
-c3h:"Consilier AI pentru corecție",c3p:"Descrieți defectul cu cuvintele dvs., adăugați o fotografie și primiți o singură soluție concretă: unde, cât, de ce și ce să verificați dacă nu ajută.",
-c4h:"Învață din fabrica dvs.",c4p:"Fiecare probă completează memoria fabricii: ce a ajutat la fiecare defect, cât de des și cu câți milimetri.",
-c5h:"Toată echipa",c5p:"Invitați colegii după adresa Google. Toți văd aceleași matrițe și probe — pe telefon, tabletă sau PC, imediat.",
-c6h:"Rusă, română, engleză",c6p:"Limba se schimbă cu o atingere — consilierul răspunde în limba aleasă.",
+whatH:"Expert în analiza și corecția matrițelor de extrudare",whatL:"Nu încă un tabel. Corrector vorbește limbajul portanțelor, ferestrelor, buzunarelor și cavităților — și păstrează experiența în fabrică atunci când se schimbă turele și oamenii.",
+c1h:"Analiza geometriei matriței",c1p:"<li>Portanțe</li><li>Grosimea pereților</li><li>Camere și precamere</li><li>Punți, limbi, buzunare</li>",
+c2h:"Calculul echilibrului curgerii",c2p:"<li>Identificarea zonelor care avansează și rămân în urmă</li><li>Calculul lungimii recomandate a portanței</li><li>Compararea vitezelor de ieșire a metalului</li><li>Efectul ferestrelor și nișelor</li>",
+c3h:"Diagnosticarea defectelor",c3p:"<li>Diferențe de dimensiuni ale profilului</li><li>Linii longitudinale</li><li>Răsucire</li><li>Ieșire neuniformă a metalului</li><li>Deformarea profilului</li>",
+c4h:"Parametri tehnologici",c4p:"<li>Temperatura țaglei</li><li>Temperatura matriței</li><li>Viteza de extrudare</li><li>Aliaje 6060, 6063, 6082</li><li>Efectul răcirii</li>",
+c5h:"Asistent de corecție",c5p:"<li>Unde se scoate metal</li><li>Cât se scoate</li><li>De ce exact acolo</li><li>Ce se verifică după următoarea probă</li>",
+c6h:"Istoricul probelor",c6p:"<li>Salvarea rezultatelor extrudării</li><li>Compararea corecțiilor</li><li>Analiza defectelor repetate</li><li>Acumularea experienței de producție</li>",
 howH:"Cum funcționează",howL:"Gata în două minute. Nimic de instalat.",st1h:"Conectați-vă cu Google",st1p:"Fără parole noi.",st2h:"Creați fabrica dvs.",st2p:"Deveniți administrator și invitați echipa.",st3h:"Adăugați matrițe și probe",st3p:"Defect, cauză, corecție, rezultat, foto.",st4h:"Primiți următoarea corecție",st4p:"Din calcule, istoricul dvs. și consilierul AI.",
 trH:"Datele fabricii dvs. rămân ale dvs.",t1h:"Separat pentru fiecare fabrică",t1p:"Regulile bazei de date garantează că o fabrică nu poate vedea niciodată matrițele și probele alteia.",t2h:"Stocare în UE",t2p:"Frankfurt, Germania. Drepturi GDPR de acces, export și ștergere.",t3h:"Fără reclame, fără vânzare de date",t3p:"Datele de producție sunt folosite doar pentru fabrica dvs.",
-ctaH:"Încercați Corrector pe următoarea matriță",ctaL:"Conectați-vă, creați fabrica și înregistrați prima probă chiar azi. Întrebări sau o prezentare pentru fabrica dvs.: senior.corrector@gmail.com",priv:"Politica de confidențialitate",terms:"Termeni de utilizare"},
+ctaH:"Încercați Corrector pe următoarea matriță",ctaL:"Conectați-vă, creați fabrica și înregistrați prima probă chiar azi. Întrebări sau o prezentare pentru fabrica dvs.: senior.corrector@gmail.com",priv:"Politica de confidențialitate",terms:"Termeni de utilizare",dxH:"Cum arată rezultatul diagnosticării",dxL:"De exemplu:",dx1h:"Defect",dx1p:"O zonă a profilului iese mai lent decât restul.",dx2h:"Diagnostic",dx2p:"Posibilă rezistență la curgere în zona respectivă.",dx3h:"Ce se verifică",dx3p:"<li>Lungimea portanței</li><li>Grosimea peretelui</li><li>Geometria precamerei</li><li>Distribuția temperaturii</li>",dx4h:"Corecție",dx4p:"Sistemul propune o zonă concretă și valoarea modificării doar după analiza desenului și a parametrilor inițiali."},
 en:null};
 const EN={};document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;if(!(k in EN))EN[k]=e.innerHTML});T.en=EN;
 function set(l,save){document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>{const v=T[l][e.dataset.t];if(v!=null)e.innerHTML=v});document.querySelectorAll('.lang [data-l]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));if(save){try{localStorage.setItem('dieLang',l)}catch(e){}}}
